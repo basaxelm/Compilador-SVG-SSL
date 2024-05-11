@@ -3,4 +3,7 @@
 
 double Celsius(double);
 
+double Fahrenheit(double);
+/****CODIGO EXTRA*****/
+
 #endif
