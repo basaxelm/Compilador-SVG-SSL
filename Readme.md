@@ -2,4 +2,4 @@
 
 - Curso: K2052 
 - Año: 2024
-- Grupo: 04 
+- Grupo Nro.04 
