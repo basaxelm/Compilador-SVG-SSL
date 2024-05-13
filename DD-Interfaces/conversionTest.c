@@ -1,3 +1,8 @@
+/* Grupo 04 
+ * TP 1
+ * 2024
+ */
+
 #include <stdio.h>
 #include "conversion.h"
 #include <math.h>
