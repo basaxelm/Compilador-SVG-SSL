@@ -1,20 +1,25 @@
-all: clean executable prog test
+CC = gcc
 
-executable: tablaDeConversion.o conversion.o conversionTest.o
-	gcc -o tablaDeConversion tablaDeConversion.o conversion.o conversionTest.o
+all: TablaDeConversion ConversionTest run clean
 
-tablaDeConversion.o:
-	gcc -c tablaDeConversion.c
+run: TablaDeConversion ConversionTest
+	./TablaDeConversion
+	./ConversionTest
 
-conversion.o:
-	gcc -c conversion.c
-conversionTest.o:
-	gcc -c conversionTest.c
-prog:
-	./tablaDeConversion
-test: 
-	./conversionTest
+TablaDeConversion: tablaDeConversion.o conversion.o
+	$(CC) tablaDeConversion.o conversion.o -o TablaDeConversion
 
-clean: 
-	rm -f *.o tablaDeConversion*/
-	rm -f *.o conversionTest*/
+ConversionTest: conversionTest.o conversion.o
+	$(CC) conversionTest.o conversion.o -o ConversionTest
+
+tablaDeConversion.o: tablaDeConversion.c conversion.h
+	$(CC) -c tablaDeConversion.c
+
+conversionTest.o: conversionTest.c conversion.h
+	$(CC) -c conversionTest.c
+
+conversion.o: conversion.c conversion.h
+	$(CC) -c conversion.c
+
+clean:
+	rm -f *.o tablaDeConversion conversionTest

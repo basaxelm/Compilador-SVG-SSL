@@ -18,7 +18,7 @@ int controlDeError(double num1, double num2) {
     return val < 0.01;
 }
 
-int main_conversionTest(void) {
+int main(void) {
 
     /*=================Celsius====================*/
     assert(controlDeError(Celsius(0), -17.77777)); 
