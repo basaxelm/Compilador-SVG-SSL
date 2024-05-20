@@ -1,5 +1,5 @@
 TP N°1: Interfaces & Make 
-## 📚 Materia Sintaxis y Semántica de los Lenguajes**
+## 📚 Materia Sintaxis y Semántica de los Lenguajes
 
 ## 🗓️ Año de Cursada
 **2024** - Primer Cuatrimestre
@@ -8,7 +8,7 @@ TP N°1: Interfaces & Make
 **Ing. José María Sola**
 
 ## 👥 Integrantes del Grupo
-- **limberthEstrada** (176.499-8) Estrada, Limberth Daniel - lvasquezestrada@frba.utn.edu.ar
+- **limberthEstrada** (176.499-8) Estrada, Limberth Daniel
 - **UsuarioGitHub** (Legajo) Baptista, Matias
 - **UsuarioGitHub** (Legajo) Carreras, Gabriel Martin
 - **UsuarioGitHub** (Legajo) Gerez, Florencia Ayelen
