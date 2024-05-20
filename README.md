@@ -12,7 +12,7 @@ TP N°1: Interfaces & Make
 - **roviet-sussia** (204.157-1) Villada, Lautaro
 - **UsuarioGitHub** (Legajo) Baptista, Matias
 - **UsuarioGitHub** (Legajo) Carreras, Gabriel Martin
-- **UsuarioGitHub** (Legajo) Gerez, Florencia Ayelen
+- **UsuarioGitHub** (177.620-4) Gerez, Florencia Ayelen
 - **UsuarioGitHub** (Legajo) Herbas Montero, Axel Junior
 - **UsuarioGitHub** (Legajo) Martino, Nehuen Oscar
 - **UsuarioGitHub** (Legajo) Miranda, Maria Belen
