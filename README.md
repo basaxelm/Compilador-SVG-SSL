@@ -16,7 +16,7 @@ TP N°1: Interfaces & Make
 - **basaxelm** (203.719-1) Herbas Montero, Axel Junior
 - **nmmeli** (203.826-2) Martino, Nehuen Oscar
 - **UsuarioGitHub** (Legajo) Miranda, Maria Belen
-- **UsuarioGitHub** (Legajo) Ramirez Alarcon, Nataly Nicole
+- **UsuarioGitHub** (208.125-8) Ramirez Alarcon, Nataly Nicole
 - IvanSamokec (167.434-1) Samokec, Ivan
 
 
