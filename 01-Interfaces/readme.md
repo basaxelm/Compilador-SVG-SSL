@@ -13,7 +13,7 @@
 - **UsuarioGitHub** (Legajo) Herbas Montero, Axel Junior
 - **UsuarioGitHub** (Legajo) Martino, Nehuen Oscar
 - **UsuarioGitHub** (Legajo) Miranda, Maria Belen
-- **UsuarioGitHub** (Legajo) Ramirez Alarcon, Nataly Nicole
+- **UsuarioGitHub** (208.125-8) Ramirez Alarcon, Nataly Nicole
 - IvanSamokec (167.434-1) Samokec, Ivan
 
 ## Transcripción del Enunciado
