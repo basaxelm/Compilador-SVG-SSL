@@ -13,7 +13,7 @@ TP N°1: Interfaces & Make
 - **UsuarioGitHub** (Legajo) Baptista, Matias
 - **UsuarioGitHub** (Legajo) Carreras, Gabriel Martin
 - **UsuarioGitHub** (177.620-4) Gerez, Florencia Ayelen
-- **UsuarioGitHub** (Legajo) Herbas Montero, Axel Junior
+- **basaxelm** (203.719-1) Herbas Montero, Axel Junior
 - **nmmeli** (203.826-2) Martino, Nehuen Oscar
 - **UsuarioGitHub** (Legajo) Miranda, Maria Belen
 - **UsuarioGitHub** (Legajo) Ramirez Alarcon, Nataly Nicole
