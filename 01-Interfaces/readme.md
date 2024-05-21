@@ -11,7 +11,7 @@
 - **UsuarioGitHub** (Legajo) Carreras, Gabriel Martin
 - **UsuarioGitHub** (Legajo) Gerez, Florencia Ayelen
 - **UsuarioGitHub** (Legajo) Herbas Montero, Axel Junior
-- **UsuarioGitHub** (Legajo) Martino, Nehuen Oscar
+- nmmeli (203.826-2) Martino, Nehuen Oscar
 - **UsuarioGitHub** (Legajo) Miranda, Maria Belen
 - **UsuarioGitHub** (208.125-8) Ramirez Alarcon, Nataly Nicole
 - IvanSamokec (167.434-1) Samokec, Ivan
