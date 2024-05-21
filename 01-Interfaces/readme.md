@@ -7,7 +7,7 @@
 ## Autores de la Resolución
 ## 👥 Integrantes del Grupo
 - **limberthEstrada** (176.499-8) Estrada, Limberth Daniel
-- **UsuarioGitHub** (Legajo) Baptista, Matias
+- **matibapti** (156.359-2) Baptista, Matias
 - **UsuarioGitHub** (Legajo) Carreras, Gabriel Martin
 - **UsuarioGitHub** (Legajo) Gerez, Florencia Ayelen
 - **UsuarioGitHub** (Legajo) Herbas Montero, Axel Junior
