@@ -17,7 +17,7 @@ TP N°1: Interfaces & Make
 - **nmmeli** (203.826-2) Martino, Nehuen Oscar
 - **UsuarioGitHub** (Legajo) Miranda, Maria Belen
 - **UsuarioGitHub** (Legajo) Ramirez Alarcon, Nataly Nicole
-- **UsuarioGitHub** (Legajo) Samokec, Ivan
+- IvanSamokec (167.434-1) Samokec, Ivan
 
 
 
