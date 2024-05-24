@@ -4,15 +4,21 @@
  */
 
 #include <stdio.h>
-#include "conversion.h"
+#include "Conversion.h"
 
+// Declaraciones
+void PrintFila(double valor, double valorConvertido);
+void PrintFilas(double lower, double upper, double step, double (*conversion)(double));
+void PrintTablaCelsius(double lower, double upper, double step);
+void PrintTablaFahrenheit(double lower, double upper, double step);
+void PrintTablas(int lower, int upper, int step);
+
+//Definiciones
 void PrintFila(double valor, double valorConvertido){
     printf("%3.1f     %6.1f\n",valor,valorConvertido);
 }
 
-
 void PrintFilas(double lower, double upper, double step, double (*conversion)(double)) {
-
     for(double valor = lower; valor <= upper; valor = valor + step){
         PrintFila(valor, conversion(valor));
     }
@@ -63,12 +69,7 @@ int main(void) {
         printf("%3d      %6.0f\n", cels ,Fahrenheit(cels));
     }
     */
-    printf("\nFunciones");
-
-    PrintTablaCelsius(0,100,10);
-    PrintTablaFahrenheit(0,300,20);
-
-    printf("\n----");
+    
     PrintTablas(0,100,10);
 
     return 0;
