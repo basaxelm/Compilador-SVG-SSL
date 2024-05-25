@@ -54,8 +54,17 @@ Puede ser que se comporten igual o quiza sean mas restrictivos algunos compilado
 7. ¿Conjeture la razon por la cual gcc se comporta como se comporta?
 *El compilador gcc compila igualmente porque antes de c99 estaba permitido no declarar la funcion, entonces lo que hace gcc al permitir compilar igual es que permite que siga siendo compatible con los programas mas antiguos.*
 ¿Va realmente contra la especificacion?
-
+No, porque la especificacion indica que pasaria si está todo bien pero si no, no indica que esté mal que compile.
 
 ## Hello8
-
+- ¿Qué ocurre si eliminamos o agregamos argumentos a la invocacion de prontf? 
+*Si elimino argumentos: Compila igualmente*
+*Si agrego parametros: No compila, aparece un error al generar el archivo .obj.
 ## Hello9
+- ¿Qué ventaja da incluir el contrato en los clientes y en el proovedor?
+*Una ventaja puede ser implementar la funcion sin tener que preocuparse por lo que tenga dentro, ademas de la reutilizacion. Otra ventaja es que permite que el codigo sea mas mantenible y modular.s*
+## Credito extra
+- ¿Qué son las bibliotecas?
+- ¿Se oueden distribuir?
+- ¿Son portables?
+- ¿Cuales son sus ventajas y desventajas?
