@@ -65,6 +65,19 @@ No, porque la especificacion indica que pasaria si está todo bien pero si no, n
 *Una ventaja puede ser implementar la funcion sin tener que preocuparse por lo que tenga dentro, ademas de la reutilizacion. Otra ventaja es que permite que el codigo sea mas mantenible y modular.s*
 ## Credito extra
 - ¿Qué son las bibliotecas?
-- ¿Se oueden distribuir?
+*Son un conjunto de codigo predefinido que propociona funciones o variables para realizar tareas especificas*
+- ¿Se pueden distribuir?
+*Las bibliotecas pueden ser distribuidas junto con el código fuente de un programa o como archivos compilados listos para su uso.*
 - ¿Son portables?
+*Las bibliotecas pueden ser portables si están escritas en un lenguaje de programación portable y compiladas para múltiples plataformas.*
 - ¿Cuales son sus ventajas y desventajas?
+
+### Ventajas:
+*Reutilización de código: Las bibliotecas permiten reutilizar código ya escrito en múltiples programas, lo que ahorra tiempo y esfuerzo en el desarrollo de software.
+Modularidad: Las bibliotecas promueven el diseño modular al dividir el código en unidades lógicas, lo que facilita el mantenimiento y la depuración del código.
+Eficiencia: Al utilizar bibliotecas precompiladas, se puede mejorar la eficiencia y el rendimiento de los programas al evitar la redundancia de código.*
+
+### Desventajas:
+*Dependencia: Los programas que utilizan bibliotecas dependen de esas bibliotecas. Si una biblioteca cambia o desaparece, los programas que la utilizan pueden dejar de funcionar correctamente.
+Tamaño: Las bibliotecas pueden aumentar el tamaño de los ejecutables, especialmente si se incluyen muchas funciones que no se utilizan.
+Conflictos de versión: Los conflictos de versión pueden ocurrir si diferentes programas dependen de diferentes versiones de una biblioteca.* 
