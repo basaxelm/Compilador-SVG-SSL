@@ -21,7 +21,7 @@
 - a) Se escribió hello2.c, que es una variante de hello.c.
 
 - b) Se realiza el preprocesamiento de hello2.c (sin compilar),  generando hello2.i por medio del siguiente comando:
- ```
+```
 gcc -E hello2.c -o hello2.i
 ```
 
@@ -32,7 +32,9 @@ En este punto se enfatiza en el manejo de dependencias antes de la compilacion, 
 - c) Se escribe el archivo hello3.c.
 
 - d) Se declara el prototipo de print f: 
- `int printf(const char * restrict s, ...)`
+```
+int printf(const char * restrict s, ...)
+```
 
   - int : Se debe a que la documentación del estándar C y manuales indican que printf devuelve el número de caracteres impresos (excluyendo el carácter nulo de terminación) o un valor negativo si ocurre un error.
   - printf : Es una función estándar en C que se utiliza para imprimir una cadena de caracteres formateada a la salida estándar.
@@ -42,7 +44,9 @@ En este punto se enfatiza en el manejo de dependencias antes de la compilacion, 
   - (...) : Indica que printf es una función que acepta un número variable de argumentos, permitiendo así imprimir diferentes tipos y cantidades de datos.
 
 - e) Se realiza el preprocesamiento del archivo hello3.c, generando asi el hello3.i:
-`gcc -E hello3.c -o hello3.i`
+```
+gcc -E hello3.c -o hello3.i
+```
 
 - Diferencias entre hello3.c y hello3.i :
 Las primeras lineas: 
@@ -56,7 +60,9 @@ Conclusion: podemos notar que a diferencia de lo ocurrido en hello2.i, el archiv
 ## 2_ Compilación
 
 - a) Se procede a compilar el resultado y generar hello3.s por medio del siguiente comando:
-`gcc -S -o hello3.s hello3.c`
+```
+gcc -S -o hello3.s hello3.c
+```
 Como era de esperarse, el compilador arroja errores de compilación:
   - La función main no termina con "}", nos indica un error de estructura incompleta en nuestro código.
   - Asimismo, se indica un posible error tipográfico, dado que la función prontf no fue declarada, sugiere que quizás quisimos utilizar otra función (printf).
@@ -65,24 +71,34 @@ Como era de esperarse, el compilador arroja errores de compilación:
   - Se corrigieron los errores del hello3.
   - Objetivo del codigo hello4.s: hace una llamada a prontf
 Se procede a generar el archivo hello4.s compilando el hello4.c:
-`gcc -S -o hello4.s hello4.c`
+```
+gcc -S -o hello4.s hello4.c
+```
 
 - c)
 
 - d) Se compila y ensambla hello4.c, y el compilador arroja un archivo objeto, el cual contiene código máquina.
-`gcc -c -o hello4.o hello4.s`
+```
+gcc -c -o hello4.o hello4.s
+```
 
 ## 3_ Vinculación
 
 - a) Se intentó vincular hello4.c con la biblioteca estándar por medio del siguiente comando:
-`gcc -o hello4 hello4.o`
+```
+gcc -o hello4 hello4.o
+```
 Como era de esperarse, no resuelve la referencia a 'prontf', informando el error: "undefined reference to `prontf'.
 
 - b) Corregir lo necesario en hello4 para que vincule: Se corrigio el nombre de la funcion pront para que pueda vincular en un nuevo archivo hello5.c, este archivo se compilo y vinculo obteniendo así el ejecutable hello5.exe:
-`gcc -o hello5 hello5.c`
+```
+gcc -o hello5 hello5.c
+```
 
 - c) Al ejecutarse el hello5.exe hay un warning que indica que la variable i no se utiliza. Esto hace que no retorne lo esperado, incluso retorna valores distintos cada vez que el mismo es ejecutado. Para ejecutar el programa se utilizo el siguiente comando:
-`./hello5`
+```
+./hello5
+```
 
 ## 4_ Corrección del Bug
 
