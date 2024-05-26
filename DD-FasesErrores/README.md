@@ -21,7 +21,9 @@
 - a) Se escribió hello2.c, que es una variante de hello.c.
 
 - b) Se realiza el preprocesamiento de hello2.c (sin compilar),  generando hello2.i por medio del siguiente comando:
- ```gcc -E hello2.c -o hello2.i```
+ ```
+gcc -E hello2.c -o hello2.i
+```
 
 Conclusion: Se puede ver que en el archivo hello2.i se reemplaza lo que es la linea #include <stdio.h> por su contenido. Ademas se ve como reemplaza los comentarios con un espacio.
 Analizando el archivo preprocesado se ve que hay varias líneas que hacen referencia a archivos header (.h) siendo estas las dependencias del stdio.h, incluido en hello2.c, el preprocesador buscará todas las dependencias necesarias del hello2.c indicándolas en hello2.i, siendo este el archivo que pasará a compilarse. Entre las dependencias podemos encontrar tanto el código de usuario como las líneas generadas por el preprocesador  para manejar dependencias y rastrear la precedencia del código.
