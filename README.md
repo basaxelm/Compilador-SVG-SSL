@@ -11,7 +11,7 @@ TP N°1: Interfaces & Make
 - **limberthEstrada** (176.499-8) Estrada, Limberth Daniel
 - **roviet-sussia** (204.157-1) Villada, Lautaro
 - **matibapti** (156.359-2) Baptista, Matias
-- **martin-utn** (126.497-7) Carreras, Gabriel Martín.
+- **martin-utn** (126.497-7) Carreras, Gabriel Martín
 - **UsuarioGitHub** (177.620-4) Gerez, Florencia Ayelen
 - **basaxelm** (203.719-1) Herbas Montero, Axel Junior
 - **nmmeli** (203.826-2) Martino, Nehuen Oscar
