@@ -1,6 +1,6 @@
   # 💻 TP 2 : Fase de la Traduccion y Errores <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZHFlemVwbm42ZmQxdmk0NjN5cXI5ZHhtcmV6ZW02czNrOGp2cm9peSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/QTfX9Ejfra3ZmNxh6B/giphy.gif" width="100" />
 
-### 👥 Integrantes del Grupo
+# 👥 Integrantes del Grupo
 - **limberthEstrada** (176.499-8) Estrada, Limberth Daniel
 - **matibapti** (156.359-2) Baptista, Matias
 - **UsuarioGitHub** (Legajo) Carreras, Gabriel Martin
@@ -12,10 +12,11 @@
 - IvanSamokec (167.434-1) Samokec, Ivan
 
 
-## Indice- [Secuencia de Pasos](#secuencia-de-pasos)
+# Indice
+
 - [💻 TP 2 : Fase de la Traduccion y Errores ](#-tp-2--fase-de-la-traduccion-y-errores-)
-    - [👥 Integrantes del Grupo](#-integrantes-del-grupo)
-  - [Indice- Secuencia de Pasos](#indice--secuencia-de-pasos)
+- [👥 Integrantes del Grupo](#-integrantes-del-grupo)
+- [Indice](#indice)
 - [Funciones de nuestro compilador para limitar el inicio y fin de las fases de traducción:](#funciones-de-nuestro-compilador-para-limitar-el-inicio-y-fin-de-las-fases-de-traducción)
     - [\[Preprocesamiento\]](#preprocesamiento)
     - [\[Compilación\]](#compilación)
@@ -76,8 +77,8 @@ int printf(const char * restrict s, ...)
   - (...) : Indica que printf es una función que acepta un número variable de argumentos, permitiendo así imprimir diferentes tipos y cantidades de datos.
 
 > Referencias:
-- El lenguaje de programación de Kernighan & Ritchie, Capitulo 7: Entrada y Salida (Sección 7.2 - Salida con formato - printf), Capitulo 5: Apuntadores y arreglos (Sección 5.5 - Apuntadores a caracteres, y funciones), 
-- N1570 - ISO/IEC 9899:201x - C11 (Sección 6.7.3.1  Formal deﬁnition of restrict)
+> - El lenguaje de programación de Kernighan & Ritchie, Capitulo 7: Entrada y Salida (Sección 7.2 - Salida con formato - printf), Capitulo 5: Apuntadores y arreglos (Sección 5.5 - Apuntadores a caracteres, y funciones), 
+> - N1570 - ISO/IEC 9899:201x - C11 (Sección 6.7.3.1  Formal deﬁnition of restrict)
 
 
 e) Se realiza el preprocesamiento del archivo hello3.c, generando asi el hello3.i:
@@ -92,7 +93,7 @@ Las primeras lineas:
 - `# 0 "<command-line>"`
 - `# 1 "hello3.c"`
 
-Conclusion: podemos notar que a diferencia de lo ocurrido en hello2.i, el archivo hello3.i no presenta grancantidad de lineas, esto se debe a que en el archivo ".c" no se tiene; #include <stdio.h> (la biblioteca que contiene la definicion de la funcion printf), si no que se define unicamente la funcion que en principio se va a utilizar.
+Conclusion: Podemos notar que a diferencia de lo ocurrido en hello2.i, el archivo hello3.i no presenta gran cantidad de lineas, esto se debe a que en el archivo ".c" no tiene la directiva `#include <stdio.h>` (la biblioteca que contiene la definicion de la funcion printf), si no que se define unicamente la funcion que en principio se va a utilizar.
 
 ## 2_ Compilación
 
@@ -106,8 +107,9 @@ Como era de esperarse, el compilador arroja errores de compilación:
 
 b) Se renombró hello3.c a hello4.c y se le agregó la llave que faltaba, por lo que hello4.c logró compilar.
   - Se corrigieron los errores del hello3.
-  - Objetivo del codigo hello4.s: hace una llamada a prontf
-Se procede a generar el archivo hello4.s compilando el hello4.c:
+  - Objetivo del codigo hello4.s: hace una llamada a prontf.
+
+Se procede a generar el archivo hello4.s compilando sin ensamblar el hello4.c:
 ```
 gcc -S -o hello4.s hello4.c
 ```
@@ -151,37 +153,28 @@ a) Se removió la declaración de 'printf' en hello6.c, y se renombró el archiv
 
 b) El archivo hello7.c funciona a pesar de no incluir la biblioteca stdio.h, esto se debe principalmente a que dentro del programa, gcc hace inferencias basándose en el nombre de la función "printf" y hace que nuestro código se vincule directamente con la biblioteca estándar, ya que asume que la función printf es la que se encuentra en dicha biblioteca.
 
-  - 1. ¿Arroja error o warning? 
-    *Arroja un warning.*
-  - 2. ¿Qué es un prototipo y de qué maneras se puede generar?
-    *Un prototipo es una declaracion anticipada de una funcion antes de su uso. Se puede generar declarando la funcion o mismo incluyendo un header que contenga el prototipo.*
+   1. **¿Arroja error o warning?** Arroja un warning.
+   2. **¿Qué es un prototipo y de qué maneras se puede generar?** Un prototipo es una declaracion anticipada de una funcion antes de su uso. Se puede generar declarando la funcion o mismo incluyendo un header que contenga el prototipo.
+  > Referencia: El lenguaje de programación de Kernighan & Ritchie, Capitulo 1 (Sección 1.7 Funciones)
 
-    > Referencia: El lenguaje de programación de Kernighan & Ritchie, Capitulo 1 (Sección 1.7 Funciones)
+   3. **¿Qué es una declaracion implicita de una funcion?** Ocurre cuando no declaramos la funcion y solo la invocamos
 
-  - 3. ¿Qué es una declaracion implicita de una funcion?
-    *Ocurre cuando no declaramos la funcion y solo la invocamos*
+  > Referencia: https://www.ibm.com/docs/es/i/7.5?topic=definitions-function-declarations
 
-    > Referencia: https://www.ibm.com/docs/es/i/7.5?topic=definitions-function-declarations
+   4. **¿Qué indica la especificación?** Indica que una funcion debe estar declarada antes de ser invocada.
 
-  - 4. ¿Qué indica la especificación?
-    *Indica que una funcion debe estar declarada antes de ser invocada.*
+  > Referencia: N1570 - ISO/IEC 9899:201x - C11 (Sección 6.5.2.2 Function calls, P6)
 
-    > Referencia: N1570 - ISO/IEC 9899:201x - C11 (Sección 6.5.2.2 Function calls, P6)
+   5. **¿Como se comportan las principales implementaciones?** Las primeras implementaciones de C permitían llamadas a funciones sin prototipo, generando un prototipo implícito; actualmente para mantener compatibilidad con versiones anteriores se emite una advertencia para alertar a un programador de un posible error.
 
-  - 5. ¿Como se comportan las principales implementaciones?
-    *Las primeras implementaciones de C permitían llamadas a funciones sin prototipo, generando un prototipo implícito; actualmente para mantener compatibilidad con versiones anteriores se emite una advertencia para alertar a un programador de un posible error.
+  > Referencia: ISO/IEC 9899:1989 (Sección 3.3.2.2)
 
-> Referencia: ISO/IEC 9899:1989 (Sección 3.3.2.2)
+   6. **¿Qué es una funcion built-in?** Se trata de una función que está integrada directamente en el compilador. El compilador conoce su prototipo sin necesidad de incluir un encabezado. Además, incluye versiones integradas (built-in) de muchas funciones de la biblioteca estándar de C, incluyendo printf.
 
-  - 6. ¿Qué es una funcion built-in?
-    Se trata de una función que está integrada directamente en el compilador. El compilador conoce su prototipo sin necesidad de incluir un encabezado. Para este caso `printf` no es una función de este tipo, sino es una función de biblioteca.
+  > Referencia: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html
 
-> Referencia: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html
-
-  - 7. ¿Conjeture la razon por la cual gcc se comporta como se comporta?
-    *El compilador gcc compila igualmente porque antes de c99 estaba permitido no declarar la funcion, entonces lo que hace gcc al permitir compilar igual es que permite que siga siendo compatible con los programas mas antiguos.*
-      ¿Va realmente contra la especificacion?
-    *No, porque la especificacion indica que pasaria si está todo bien pero si no, no indica que esté mal que compile.
+   7. **¿Conjeture la razon por la cual gcc se comporta como se comporta?** El compilador gcc compila igualmente porque antes de c99 estaba permitido no declarar la funcion, entonces lo que hace gcc al permitir compilar igual es que permite que siga siendo compatible con los programas mas antiguos.
+      **¿Va realmente contra la especificacion?** No, porque la especificacion indica que pasaria si está todo bien pero si no, no indica que esté mal que compile.
 
 ## 6_Compilación Separada: Contratos y Módulos
 
@@ -197,10 +190,7 @@ Luego se corrió el ejecutable y el mismo funcionó como se esperaba.
 
 c) ¿Qué ocurre si eliminamos o agregamos argumentos a la invocacion de prontf? 
 
-*Si elimino argumentos: Compila igualmente*
-*Si agrego parametros: No compila, aparece un error al generar el archivo .obj.*
-
-Por otro lado, a la hora de generar el ejecutable, este no funciona como se espera, dado que en la etapa de vinculación, al combinar los archivos objetos para generar el ejecutable, las referencias a funciones no coincidirán.
+Ya sea eliminando o agregando argumentos, se produciría errores de compilación. Esto se debe a qué no hay un contrato establecido entre las unidades de traducción `hello8.c` y `stdio1.c` sobre la interfaz de la función `prontf`. El compilador de C asumirá que `prontf` toma cualquier número de argumentos de cualquier tipo (porque no tiene información sobre su interfaz real) y permitirá que el código compile, y eso producirá un error porque la definición real de `prontf` no coincide con la asumida. Ya sea que agreguemos o eliminemos, siempre fallará en el paso de enlace porque la llamada no coincide con la definición.
 
 d) Se escribieron los archivos; studio.h (contrato), hello9.c (cliente que incluye el contrato) y studio2.c (proveedor que incluye el contrato). En este caso, agregar o quitar argumentos a la invocación de la función prontf devuelve errores de compilación dado que no se está cumpliendo con el prototipo o contrato declarado en hello9.c por medio del include.
  
