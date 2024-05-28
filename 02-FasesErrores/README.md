@@ -1,17 +1,49 @@
   # 💻 TP 2 : Fase de la Traduccion y Errores <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExZHFlemVwbm42ZmQxdmk0NjN5cXI5ZHhtcmV6ZW02czNrOGp2cm9peSZlcD12MV9zdGlja2Vyc19zZWFyY2gmY3Q9cw/QTfX9Ejfra3ZmNxh6B/giphy.gif" width="100" />
 
+### 👥 Integrantes del Grupo
+- **limberthEstrada** (176.499-8) Estrada, Limberth Daniel
+- **matibapti** (156.359-2) Baptista, Matias
+- **UsuarioGitHub** (Legajo) Carreras, Gabriel Martin
+- **UsuarioGitHub** (Legajo) Gerez, Florencia Ayelen
+- **UsuarioGitHub** (Legajo) Herbas Montero, Axel Junior
+- nmmeli (203.826-2) Martino, Nehuen Oscar
+- **UsuarioGitHub** (Legajo) Miranda, Maria Belen
+- **UsuarioGitHub** (208.125-8) Ramirez Alarcon, Nataly Nicole
+- IvanSamokec (167.434-1) Samokec, Ivan
 
-## Índice
 
-## Indice
+## Indice- [Secuencia de Pasos](#secuencia-de-pasos)
+- [💻 TP 2 : Fase de la Traduccion y Errores ](#-tp-2--fase-de-la-traduccion-y-errores-)
+    - [👥 Integrantes del Grupo](#-integrantes-del-grupo)
+  - [Indice- Secuencia de Pasos](#indice--secuencia-de-pasos)
+- [Funciones de nuestro compilador para limitar el inicio y fin de las fases de traducción:](#funciones-de-nuestro-compilador-para-limitar-el-inicio-y-fin-de-las-fases-de-traducción)
+    - [\[Preprocesamiento\]](#preprocesamiento)
+    - [\[Compilación\]](#compilación)
+    - [\[Ensamblado\]](#ensamblado)
+- [Secuencia de Pasos](#secuencia-de-pasos)
+  - [1- Preprocesador](#1--preprocesador)
+  - [2\_ Compilación](#2_-compilación)
+  - [3\_ Vinculación](#3_-vinculación)
+  - [4\_ Corrección del Bug](#4_-corrección-del-bug)
+  - [5\_ Remoción de prototipo](#5_-remoción-de-prototipo)
+  - [6\_Compilación Separada: Contratos y Módulos](#6_compilación-separada-contratos-y-módulos)
+  - [Crédito Extra](#crédito-extra)
+    - [Ventajas:](#ventajas)
+    - [Desventajas:](#desventajas)
 
-- [1- Preprocesador](#preprocesador)
-- [2- Compilación](#compilacion)
-- [3- Vinculación](#vinculacion)
-- [4- Corrección de Bug](#correccion-de-bug)
-- [5- Remoción de prototipo](#remocion-de-prototipo)
-- [6- Compilación Separada: Contratos y Módulos](#compilacion)
-- [Crédito Extra](#extra)
+
+# Funciones de nuestro compilador para limitar el inicio y fin de las fases de traducción:
+
+### [Preprocesamiento]
+- **-E:** Ejecuta solo la fase de preprocesamiento y muestra el resultado en la salida estándar.
+
+### [Compilación]
+- **-S:** Ejecuta el preprocesamiento y la compilación, generando el código ensamblador.
+
+### [Ensamblado]
+- **-c:** Ejecuta el preprocesamiento, compilación y el ensamblado, generando el código objeto.
+
+> Referencia: https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html
 
 
 # Secuencia de Pasos
@@ -42,6 +74,11 @@ int printf(const char * restrict s, ...)
   - const : indica que el puntero "s" no debe ser usado para modificar el contenido de la cadena a la que apunta.
   - restrict : Indica que el puntero  es el único medio por el cual se accederá al objeto que apunta durante la vida útil del puntero. Esto permite al compilador realizar optimizaciones en cuanto al llamado de la función. En este contexto, garantiza que la cadena a la que apuntas no se superpone con ningún otro argumento de printf.
   - (...) : Indica que printf es una función que acepta un número variable de argumentos, permitiendo así imprimir diferentes tipos y cantidades de datos.
+
+> Referencias:
+- El lenguaje de programación de Kernighan & Ritchie, Capitulo 7: Entrada y Salida (Sección 7.2 - Salida con formato - printf), Capitulo 5: Apuntadores y arreglos (Sección 5.5 - Apuntadores a caracteres, y funciones), 
+- N1570 - ISO/IEC 9899:201x - C11 (Sección 6.7.3.1  Formal deﬁnition of restrict)
+
 
 e) Se realiza el preprocesamiento del archivo hello3.c, generando asi el hello3.i:
 ```
@@ -75,7 +112,11 @@ Se procede a generar el archivo hello4.s compilando el hello4.c:
 gcc -S -o hello4.s hello4.c
 ```
 
-c)
+c) Es un lenguaje de programación de bajo nivel que se utiliza para programar microprocesadores. Es una representación simbolica del código de máquina, lo que significa que es la forma más legible para un programador de entender las instrucciones especificas de cada arquitectura de procesador. Fue usado principalmente en los inicios del desarrollo de software, cuando aún no se contaba con potentes lenguajes de alto nivel y los recursos eran limitados. Actualmente se utiliza con frecuencia en ambientes académicos y de investigación, especialmente cuando se requiere la manipulación directa de hardware, alto rendimiento, o un uso de recursos controlado y reducido. También es utilizado en el desarrollo de controladores de dispositivo (en inglés, device drivers) y en el desarrollo de sistemas operativos, debido a la necesidad del acceso directo a las instrucciones de la máquina.
+
+El objetivo del código es imprimir en la salida estándar la cadena "La respuesta es 42" utilizando la función `printf`. El valor 42 se asigna a una variable "i" y luego se formatea junto con la cadena "La respuesta es %d \n"
+
+> Referencia: https://es.wikipedia.org/wiki/Lenguaje_ensamblador
 
 d) Se compila y ensambla hello4.c, y el compilador arroja un archivo objeto, el cual contiene código máquina.
 ```
@@ -114,14 +155,29 @@ b) El archivo hello7.c funciona a pesar de no incluir la biblioteca stdio.h, est
     *Arroja un warning.*
   - 2. ¿Qué es un prototipo y de qué maneras se puede generar?
     *Un prototipo es una declaracion anticipada de una funcion antes de su uso. Se puede generar declarando la funcion o mismo incluyendo un header que contenga el prototipo.*
+
+    > Referencia: El lenguaje de programación de Kernighan & Ritchie, Capitulo 1 (Sección 1.7 Funciones)
+
   - 3. ¿Qué es una declaracion implicita de una funcion?
     *Ocurre cuando no declaramos la funcion y solo la invocamos*
+
+    > Referencia: https://www.ibm.com/docs/es/i/7.5?topic=definitions-function-declarations
+
   - 4. ¿Qué indica la especificación?
     *Indica que una funcion debe estar declarada antes de ser invocada.*
+
+    > Referencia: N1570 - ISO/IEC 9899:201x - C11 (Sección 6.5.2.2 Function calls, P6)
+
   - 5. ¿Como se comportan las principales implementaciones?
-    *Puede ser que se comporten igual o quiza sean mas restrictivos algunos compiladores mas modernos.
+    *Las primeras implementaciones de C permitían llamadas a funciones sin prototipo, generando un prototipo implícito; actualmente para mantener compatibilidad con versiones anteriores se emite una advertencia para alertar a un programador de un posible error.
+
+> Referencia: ISO/IEC 9899:1989 (Sección 3.3.2.2)
+
   - 6. ¿Qué es una funcion built-in?
-    *Es una funcion integrada es decir que se encuentra predefinida en la biblioteca estandar de C.*
+    Se trata de una función que está integrada directamente en el compilador. El compilador conoce su prototipo sin necesidad de incluir un encabezado. Para este caso `printf` no es una función de este tipo, sino es una función de biblioteca.
+
+> Referencia: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html
+
   - 7. ¿Conjeture la razon por la cual gcc se comporta como se comporta?
     *El compilador gcc compila igualmente porque antes de c99 estaba permitido no declarar la funcion, entonces lo que hace gcc al permitir compilar igual es que permite que siga siendo compatible con los programas mas antiguos.*
       ¿Va realmente contra la especificacion?
@@ -137,6 +193,8 @@ gcc studio1.c hello8.c -o hello8
 ```
 Luego se corrió el ejecutable y el mismo funcionó como se esperaba.
 
+> Referencia: https://gcc.gnu.org/onlinedocs/gcc/Overall-Options.html#Overall-Options
+
 c) ¿Qué ocurre si eliminamos o agregamos argumentos a la invocacion de prontf? 
 
 *Si elimino argumentos: Compila igualmente*
@@ -147,7 +205,12 @@ Por otro lado, a la hora de generar el ejecutable, este no funciona como se espe
 d) Se escribieron los archivos; studio.h (contrato), hello9.c (cliente que incluye el contrato) y studio2.c (proveedor que incluye el contrato). En este caso, agregar o quitar argumentos a la invocación de la función prontf devuelve errores de compilación dado que no se está cumpliendo con el prototipo o contrato declarado en hello9.c por medio del include.
  
 ¿Qué ventaja da incluir el contrato en los clientes y en el proovedor?
-*Una ventaja puede ser implementar la funcion sin tener que preocuparse por lo que tenga dentro, ademas de la reutilizacion. Otra ventaja es que permite que el codigo sea mas mantenible y modular. Todo esto resulta en un código más robusto pero menos propenso a errores.*
+*- Verificación de tipos en tiempo de compilación: Se puede verificar que los tipos de los argumentos pasados a 'prontf' coincidan con los tipos declarados en su prototipo. Esto ayuda a detectar errores en tiempo de compilación.
+- Documentación de interfaz: Facilita la comprensión y el uso correcto de la función por parte de los clientes, al tener acceso a la declaración de la función y los tipos de datos esperados.
+- Facilita el mantenimiento: Al tener un contrato separado, es decir, tener la interfaz por un lado y la implementación por otro lado, se logra una separación clara, esto puede permitir al proveedor modificar la implementación de `prontf` sin afectar a los clientes, siempre y cuando se mantenga el contrato.
+- Reutilización y modularidad: Al tenerlo separa    do en un archivo encabezado, puede ser incluido y utilizado en multiples archivos fuente.
+- Prevención de declaraciones implícitas: Para evitar comportamientos inesperados.
+- Ocultamiento de información: Al tenerlo todo en un archivo encabezado, el cliente solo necesita saber cómo llamar a las funciones, no como funcionan internamente.*
 
 ## Crédito Extra
 
@@ -168,3 +231,5 @@ Eficiencia: Al utilizar bibliotecas precompiladas, se puede mejorar la eficienci
 *Dependencia: Los programas que utilizan bibliotecas dependen de esas bibliotecas. Si una biblioteca cambia o desaparece, los programas que la utilizan pueden dejar de funcionar correctamente.
 Tamaño: Las bibliotecas pueden aumentar el tamaño de los ejecutables, especialmente si se incluyen muchas funciones que no se utilizan.
 Conflictos de versión: Los conflictos de versión pueden ocurrir si diferentes programas dependen de diferentes versiones de una biblioteca.* 
+
+> Referencia: https://es.wikipedia.org/wiki/Biblioteca_(informática)
