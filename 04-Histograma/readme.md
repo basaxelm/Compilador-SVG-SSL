@@ -2,3 +2,21 @@ Implementación #X:
     En esta implementación, los estados y transiciones se definen en una tabla. La tabla define para cada estado y entrada cuál es el siguiente estado y la acción a tomar.
     Los estados se representan mediante una enumeración (enum). Esto permite que los estados sean identificadores simbólicos en lugar de simples enteros ([1][0]), lo que mejora la legibilidad del código.
     Las transiciones se representan mediante una tabla de transiciones, que es una matriz bidimensional. Las filas de la matriz corresponden a los estados actuales y las columnas corresponden a los símbolos de entrada. Cada celda de la matriz contiene el estado siguiente y la acción correspondiente para una combinación de estado actual y símbolo de entrada.
+
+
+* Punto 2b  
+  Formalmente, la Maquina de Estado que resuelve este problema es:  
+  Una 4-upla (Q, Σ, q0, T) 
+  donde:
+  * **Q = {IN, OUT}** es un conjunto de estados,
+  * **Σ = {tab, sl, esp, otro}** siendo tab='\t', sl='\n', esp=' ', otro=ASCII-{tab, sl, esp},
+  * **q0 = OUT** el estado inicial,
+  * **T = Q x Σ -> Q x acciones** la funcion de transiciones
+  
+  Siendo la tabla de transiciones correspondiente:
+  |           |    tab     |         sl         |      esp       |      otro       | 
+  |-----------|------------|--------------------|----------------|-----------------|
+  | **OUT**       | OUT / ++nc | OUT / ++nl, ++nc   | OUT / ++nc     | IN / ++nw, ++nc         
+  | **IN**        | OUT / ++nc | OUT / ++nl, ++nc   | OUT / ++nc     | IN / ++nc   
+
+
