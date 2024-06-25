@@ -1,0 +1,48 @@
+digraph StateMachine {
+  rankdir=LR;
+  size="8,5"
+
+  node [shape = circle];
+
+  // Estados
+  INICIO [label="- INICIO"];
+  CODIGO [label="+ CODIGO"];
+  STRING [label="STRING"];
+  CHAR [label="CHAR"];
+  POSSIBLE_COMMENT [label="POSIBLE_COMENTARIO"];
+  COMMENT_STAR [label="COMENTARIO_BLOQUE_INICIO"];
+  COMMENT_LINE [label="COMENTARIO_LINEA"];
+  COMMENT_END [label="COMENTARIO_BLOQUE_FIN"];
+
+  // Transiciones
+  INICIO -> CODIGO [label="start"];
+  CODIGO -> CODIGO [label="(c ≠ /) / c"];
+  CODIGO -> STRING [label="\" / \""];
+  CODIGO -> CHAR [label="' / '"];
+  CODIGO -> POSSIBLE_COMMENT [label="/ / ε"];
+
+  STRING -> STRING [label="(c ≠ \" and c ≠ \\) / c"];
+  STRING -> CODIGO [label="\" / \""];
+  STRING -> STRING [label="\\ / \\"]; 
+  STRING -> STRING [label="\" / \\\""];
+
+  CHAR -> CHAR [label="c ≠ ' and c ≠ \\ / c"];
+  CHAR -> CODIGO [label="' / '"];
+  CHAR -> CHAR [label="\\ / \\"];
+  CHAR -> CHAR [label="' / \\'"];
+
+  POSSIBLE_COMMENT -> CODIGO [label="(c ≠ * and c ≠ /) / /c"];
+  POSSIBLE_COMMENT -> COMMENT_STAR [label="* / ε"];
+  POSSIBLE_COMMENT -> COMMENT_LINE [label="/ / ε"];
+
+  COMMENT_STAR -> COMMENT_STAR [label="c ≠ * / ε"];
+  COMMENT_STAR -> COMMENT_END [label="* / ε"];
+
+  COMMENT_LINE -> COMMENT_LINE [label="c ≠ \\n / ε"];
+  COMMENT_LINE -> CODIGO [label="\\n / \\n"];
+
+  COMMENT_END -> COMMENT_STAR [label="c ≠ / / ε"];
+  COMMENT_END -> CODIGO [label="/ / ε"];
+  COMMENT_END -> COMMENT_END [label="* / ε"]
+}
+
