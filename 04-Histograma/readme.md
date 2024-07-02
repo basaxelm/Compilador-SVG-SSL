@@ -44,8 +44,8 @@ Implementación #X:
   Siendo la tabla de transiciones correspondiente:
   |           |    tab     |         sl         |      esp       |      otro       | 
   |-----------|------------|--------------------|----------------|-----------------|
-  | **OUT**       | OUT / ++nc | OUT / ++nl, ++nc   | OUT / ++nc     | IN / ++nw, ++nc         
-  | **IN**        | OUT / ++nc | OUT / ++nl, ++nc   | OUT / ++nc     | IN / ++nc   
+  | **OUT**       | OUT / ε | OUT / ε   | OUT / ε     | IN / longitud = 1         
+  | **IN**        | OUT / ++palabras[longitud], longitud = 0 | OUT / ++palabras[longitud], longitud = 0   | OUT / ++palabras[longitud], longitud = 0     | IN / ++longitud   
 
 
 * Punto 3b

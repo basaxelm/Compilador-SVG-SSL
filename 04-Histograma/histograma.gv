@@ -1,11 +1,9 @@
-digraph contador {
+digraph Histograma {
     rankdir = LR;
     Nodo0[label="OUT"]
     Nodo1[label="IN"]
-    Nodo0 -> Nodo1 [label="otro / ++nw, ++c"];
-    Nodo1 -> Nodo1 [label="otro / ++nc"];
-    Nodo1 -> Nodo0 [label="sl / ++nl, ++nc"];
-    Nodo1 -> Nodo0 [label="esp | tab / ++nc"];
-    Nodo0 -> Nodo0 [label="sl / ++nl, ++nc", fontsize=10];
-    Nodo0 -> Nodo0 [label="esp | tab / ++nc"];
+    Nodo0 -> Nodo1 [label="c == otro / longitud = 1"];
+    Nodo1 -> Nodo1 [label="c == otro  / longitud++"];
+    Nodo1 -> Nodo0 [label="c == esp || c == sl || c == tab  / ++palabras[longitud], longitud = 0"];
+    Nodo0 -> Nodo0 [label="c == esp || c == sl || c == tab  / ε"];
 }
