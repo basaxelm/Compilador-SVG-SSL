@@ -49,7 +49,7 @@ Implementación #X:
 
 
 * Punto 3b
-  GOTO si se puede usar hoy en día. Además, se encuentra presente en varios lenguajes de programación modernos, aunque en la práctica no se usa, ya que puede ser problemático y difícil de usar. 
-  Pero si puede ser útil para salir de dentro de estructuras altamente anidadas. Por ejemplo, dentro de varios ciclos en simultáneo, uno no puede salir de todos en simultáneo con break, por lo tanto un GOTO puede ser útil en esta ocasión. Por ejemplo, si hay un error dentro de un for fuertemente anidado.
+  **GOTO** si se puede usar hoy en día. Además, se encuentra presente en varios lenguajes de programación modernos, aunque en la práctica no se usa, ya que puede ser problemático y difícil de usar. 
+  Pero si puede ser útil para salir de dentro de estructuras altamente anidadas. Por ejemplo, dentro de varios ciclos en simultáneo, uno no puede salir de todos en simultáneo con break, por lo tanto un **GOTO** puede ser útil en esta ocasión. Por ejemplo, si hay un error dentro de un **for** fuertemente anidado. (El Lenguaje de Programación C, 2da Edición, de B. Kernighan y D. Ritchie)
 
 
