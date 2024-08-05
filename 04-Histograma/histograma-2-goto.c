@@ -1,37 +1,44 @@
 #include <stdio.h>
+#include "histograma.h"
 
-int main() {
-    int c;  
-    int nl = 0;  
-    int nc = 0;  
-    int nw = 0; 
-    enum { OUT, IN } state = OUT;  // Estado inicial
+void histograma_goto(struct dataset *data) {
+    int caracter, i;
+    data->longitudPalabra = 0;
 
-    while ((c = getchar()) != EOF) {
-        ++nc;
-        if (c == '\n')
-            ++nl;
+    for (i = 0; i <= MAXIMA_LONGITUD; i++)
+        data->frecuenciaPalabras[i] = 0;
 
-        if (state == OUT) {
-            if (c == ' ' || c == '\t' || c == '\n')
-                goto OUT_STATE;
-            else
-                goto IN_STATE;
-        } else {
-            if (c == ' ' || c == '\t' || c == '\n')
-                goto OUT_STATE;
+OutState:
+    if ((caracter = getchar()) == EOF) 
+        goto ProcessLastWord;
+
+    if (caracter == ' ' || caracter == '\n' || caracter == '\t')
+        goto OutState;
+
+    ++data->longitudPalabra;
+    goto InState;
+
+InState:
+    if ((caracter = getchar()) == EOF)
+        goto ProcessLastWord;
+
+    if (caracter == ' ' || caracter == '\n' || caracter == '\t') {
+        if (data->longitudPalabra <= data->cantidadDeCategorias) {
+            ++data->frecuenciaPalabras[data->longitudPalabra]; 
         }
-        continue;
-
-        OUT_STATE:
-            state = OUT;
-            continue;
-
-        IN_STATE:
-            state = IN;
-            ++nw;
-            continue;
+        data->longitudPalabra = 0;
+        goto OutState;
     }
+
+    if (data->longitudPalabra < MAXIMA_LONGITUD)
+        ++data->longitudPalabra;
     
-    printf("%d %d %d\n", nl, nc, nw);
+    goto InState;
+
+ProcessLastWord:
+    if (data->longitudPalabra <= data->cantidadDeCategorias) {
+        if (data->longitudPalabra > 0) {
+            ++data->frecuenciaPalabras[data->longitudPalabra];
+        }
+    }
 }

@@ -1,65 +1,47 @@
 #include <stdio.h>
+#include "histograma.h"
 
-void estado_in (int *nl, int *nc, int *nw);     //estado_in: dentro de una palabra
-void estado_out (int *nl, int *nc, int *nw);    //estado_out: fuera de una palabra
+void fuera_palabra(struct dataset *data);
+void dentro_palabra(struct dataset *data);
 
-void estado_in (int *nl, int *nc, int *nw){
-    int c;
-    c = getchar();
+void fuera_palabra(struct dataset *data) {
+    int caracter;
 
-    if (c == EOF) return;
-
-    ++(*nc);
-
-    switch (c){
-        case '\n':  //en caso de una nueva linea
-            ++(*nl);
-            estado_out (nl, nc,nw);
-            break;
-        case ' ':   //en caso de tener un espacio
-        case '\t':  //en ncaso de un tabulador
-            estado_out (nl, nc, nw);
-            break;
-        default:    //en cualquier otro caso...
-            estado_in(nl,nc,nw);
-            break;
+    if ((caracter = getchar()) == EOF)
+        return;
+    if (caracter != ' ' && caracter != '\n' && caracter != '\t') {
+        ++(data->longitudPalabra);
+        dentro_palabra(data);
+    } else {
+        fuera_palabra(data);
     }
 }
 
-void estado_out (int *nl, int *nc, int *nw){
-    int c;
-    c = getchar();  //leo caracter de entrada
-    if (c==EOF) return; //si se alcanza el final de archivo retorna
-
-    ++(*nc);
-
-    switch (c){
-        case '\n':  //si tengo una nueva linea
-            ++(*nl);
-            estado_out(nl,nc,nw);
-            break;
-        case ' ':   //si tengo un espacio
-        case '\t':  //si tengo un tabulador
-            estado_out(nl,nc,nw);
-            break;
-        default:    //en cualquier otro caso
-            ++(*nw);
-            estado_in(nl,nc,nw);
-            break;
-    }
-}
-
-
-int main(){
-
-    //inicializo contadores en 0
-    int nl = 0;
-    int nc = 0;
-    int nw = 0;
-
-    estado_out(&nl,&nc,&nw);    //se inicia el proceso en estado OUT
-
-    printf("%d %d %d\n", nl, nc, nw);
+void dentro_palabra(struct dataset *data) {
+    int caracter;
     
-    return 0;
+    if ((caracter = getchar()) == EOF) {
+        if (data->longitudPalabra <= data->cantidadDeCategorias)
+            ++data->frecuenciaPalabras[data->longitudPalabra];
+        return;
+    }
+    if (caracter == ' ' || caracter == '\n' || caracter == '\t') {
+        if (data->longitudPalabra <= data->cantidadDeCategorias)
+            ++data->frecuenciaPalabras[data->longitudPalabra];
+        data->longitudPalabra = 0;
+        fuera_palabra(data);
+    } else {
+        ++(data->longitudPalabra);
+        dentro_palabra(data);
+    }
+}
+
+void histograma_rec(struct dataset *data) {
+    int i;
+    data->longitudPalabra = 0;
+
+    for (i = 0; i <= MAXIMA_LONGITUD; i++)
+        data->frecuenciaPalabras[i] = 0;
+
+    fuera_palabra(data);
 }

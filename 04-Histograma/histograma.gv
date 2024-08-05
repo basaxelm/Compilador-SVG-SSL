@@ -1,9 +1,14 @@
-digraph Histograma {
-    rankdir = LR;
-    Nodo0[label="OUT"]
-    Nodo1[label="IN"]
-    Nodo0 -> Nodo1 [label="c == otro / longitud = 1"];
-    Nodo1 -> Nodo1 [label="c == otro  / longitud++"];
-    Nodo1 -> Nodo0 [label="c == esp || c == sl || c == tab  / ++palabras[longitud], longitud = 0"];
-    Nodo0 -> Nodo0 [label="c == esp || c == sl || c == tab  / ε"];
+digraph StateMachine {
+  rankdir=LR;
+  size="8,5"
+
+  node [shape = circle];
+   
+  OUT -> OUT [label="(c = ' ' or c = \\n or c = \\t) / ε "];
+  OUT -> IN [label="(c ≠ ' ' and c ≠ \\n and c ≠ \\t) / longitud++ "];
+  IN -> IN [label="(c ≠ ' ' and c ≠ \\n and c ≠ \\t) / longitud++ "];
+  IN -> OUT [label="(c = ' ' or c = \\n or c = \\t) / ++palabras[longitud], longitud=0 "];
+
+  OUT [label="OUT"];
+  IN [label="IN"];
 }

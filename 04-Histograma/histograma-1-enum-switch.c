@@ -1,52 +1,65 @@
 #include <stdio.h>
+#include "histograma.h"
 
-typedef enum { OUT, IN } State;
+typedef enum { IN, OUT } State;
 
-int main() {
-    int c;  
-    int nl = 0;  
-    int nc = 0;  
-    int nw = 0;  
-    State state = OUT;  // Estado inicial de la máquina de estados
+void histograma_enum_switch(struct dataset *data) {
+    int caracter, i;
+    State estado = OUT;
 
-    while ((c = getchar()) != EOF) {
-        switch (state) {
-            case OUT:
-                switch (c) {
-                    case '\n':
-                        ++nc;
-                        ++nl;
-                        break;
-                    case ' ':
-                    case '\t':
-                        ++nc;
-                        break;
-                    default:
-                        ++nc;
-                        ++nw;
-                        state = IN;
-                        break;
-                }
-                break;
+    data->longitudPalabra = 0;
+
+    for (i = 0; i <= MAXIMA_LONGITUD; i++)
+        data->frecuenciaPalabras[i] = 0;
+
+    while ((caracter = getchar()) != EOF) {
+        switch (estado) {
             case IN:
-                switch (c) {
-                    case '\n':
-                        ++nc;
-                        ++nl;
-                        state = OUT;
-                        break;
+                switch (caracter) {
                     case ' ':
+                    case '\n':
                     case '\t':
-                        ++nc;
-                        state = OUT;
-                        break;
+                        estado = OUT;
+
+                        switch (data->longitudPalabra <= data->cantidadDeCategorias) {
+                            case 1:
+                                ++data->frecuenciaPalabras[data->longitudPalabra];
+                            break;
+                        }
+                        data->longitudPalabra = 0;
+                    break;
                     default:
-                        ++nc;
-                        break;
+                        ++data->longitudPalabra;
+                    break;
                 }
-                break;
+            break;
+
+            case OUT:
+                switch (caracter) {
+                    case ' ':
+                    case '\n':
+                    case '\t':
+                    break;
+                    
+                    default:
+                        estado = IN;
+                        ++data->longitudPalabra;
+                    break;
+                }
+            break;
         }
     }
-    printf("%d %d %d\n", nl, nc, nw);  // Imprime el número de líneas, caracteres y palabras
-    return 0;
+
+    switch (estado) {
+        case IN:
+            switch (data->longitudPalabra <= data->cantidadDeCategorias) {
+                case 1:
+                    ++data->frecuenciaPalabras[data->longitudPalabra];
+                break;
+            }
+        break;
+
+        case OUT:
+        break;
+    }
 }

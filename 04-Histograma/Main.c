@@ -3,40 +3,51 @@
 #include "histograma.h"
 #include "graficador.h"
 
-//Variable global que será utilizada en otros archivos, por ej.: histograma-1-enum-switch.c
-int palabras[MAXIMA_LONGITUD + 1];
-
 int main(int argc, char *argv[]) {
+    Dataset data;
+    
+    //Seria la categoria a la cual el usuario quiere visualizar, se supone que tiene que ser menor o igual a
+    //MAXIMA_LONGITUD
+    data.cantidadDeCategorias = 10;
 
-    //Este mensaje le aparecerá al usuario, a modo de guia, cuando no ingrese
-    //los argumentos que son necesarios para que el programa arranque.
     if (argc != 3) {
         printf("==============================================================\n");
         printf("Ingrese en consola la implementacion y orientacion deseada.\n");
         printf("==============================================================\n");
-        printf("Implementaciones disponibles: enum-switch, goto, rec, x\n");
+        printf("Implementaciones disponibles: enum-switch, goto, rec, tabla\n");
         printf("Orientaciones disponibles: horizontal, vertical\n");
         printf("==============================================================\n");
+        printf("\n");
+        printf("Recorda que la longitud maxima de palabra (categoria) es: %d\n", data.cantidadDeCategorias);
+        
         return 1;
     }
 
+    //Descomentar cuando quieres realizar el benchmark
+    /*if (argc != 2) {
+        printf("No se pasó los argumentos necesarios");
+        return 1;
+    }*/
+
     if (strcmp(argv[1], "enum-switch") == 0) {
-        histograma_enum_switch(palabras);
+        histograma_enum_switch(&data);
     } else if (strcmp(argv[1], "goto") == 0) {
-        histograma_goto(palabras);
+        histograma_goto(&data);
     } else if (strcmp(argv[1], "rec") == 0) {
-        histograma_rec(palabras);
-    } else if (strcmp(argv[1], "x") == 0) {
-        histograma_x(palabras);
+        histograma_rec(&data);
+    } else if (strcmp(argv[1], "tabla") == 0) {
+        histograma_x(&data);
     } else {
         printf("Implementacion no valida: %s\n", argv[1]);
         return 1;
     }
 
     if (strcmp(argv[2], "horizontal") == 0) {
-        graficar_histograma_horizontal(palabras);
+        data.tituloDelGrafico = "Histograma - Horizontal";
+        graficar_histograma_horizontal_svg(&data);
     } else if (strcmp(argv[2], "vertical") == 0) {
-        graficar_histograma_vertical(palabras);
+        data.tituloDelGrafico = "Histograma - Vertical";
+        graficar_histograma_vertical_svg(&data);
     } else {
         printf("Orientacion no valida: %s\n", argv[2]);
         return 1;
