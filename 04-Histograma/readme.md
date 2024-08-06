@@ -109,3 +109,29 @@ Elementos de la n-upla:
 | goto           | 55.85                | 4408.15             | Demasiado tiempo y consume mucha memoria |
 | rec            | 44.88                | 3695.85             | Demasiado tiempo y consume mucha memoria |
 | tabla          | 39.89                | 3802.46             | Demasiado tiempo y consume mucha memoria |
+
+---
+
+## ¿Cómo iniciar el programa y ejecutar los tests?
+
+1. **Iniciar el programa:**
+   - Para compilar el programa, escribe `make` en la consola.
+   - Para ejecutar el programa, usa el siguiente comando:
+     ```sh
+     ./main <implementacion> <orientacion>
+     ```
+   - Las opciones para `<implementacion>` son:
+     - `enum-switch`
+     - `goto`
+     - `rec`
+     - `tabla`
+   - Las opciones para `<orientacion>` son:
+     - `vertical`
+     - `horizontal`
+
+2. **Ejecutar los tests:**
+   - Para ejecutar los tests, escribe el siguiente comando:
+     ```sh
+     make -f Makefile.test
+     ```
+   - Esto ejecutará automáticamente todos los tests.

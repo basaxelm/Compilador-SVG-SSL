@@ -2,42 +2,21 @@
 #include "histograma.h"
 #include "graficador.h"
 
-void graficar_histograma_horizontal(int *frecuenciaPalabras){
-    int i, j = 0;
-    for(i = 1; i <= MAXIMA_LONGITUD; i++){ 
-            printf("\n%d\t", i);
-            for(j = 0; j < frecuenciaPalabras[i]; j++)
-                printf("*"); 
+//Declaraciones
+void dibujarEncabezadoHistograma();
+void dubujarCierreHistograma();
 
-            if (frecuenciaPalabras[i] == 0)
-                printf(" ");   
-    }
-}
+void dibujarHistogramaHorizontalVacio(struct dataset *data);
+void dibujarEjeYConEtiquetasHorizontal(int cantidadDeCategorias, double extremoInferiorEjeY, struct dataset *data);
+void dibujarEjeXConEtiquetasHorizontal(int frecuenciaPalabrasMaxima, double extremoInferiorEjeY, struct dataset *data);
+void dibujarBarrasHistogramaHorizontal(int cantidadDeCategorias, int *frecuenciaPalabras);
 
-void graficar_histograma_vertical(int *frecuenciaPalabras){
-    int i, j, maximo = 0;
+void dibujarHistogramaVerticalVacio(struct dataset *data);
+void dibujarEjeYConEtiquetasVertical(int frecuenciaPalabrasMaxima, int *coordenadaYEtiquetasDeFrecuencia, struct dataset *data);
+void dibujarEjeXConEtiquetasVertical(int cantidadDeCategorias, int coordenadaYEtiquetasDeFrecuencia, struct dataset *data);
+void dibujarBarrasHistogramaVertical(int cantidadDeCategorias, int coordenadaYEtiquetasDeFrecuencia, int *frecuenciaPalabras);
 
-    maximo = frecuenciaPalabras[1];
-
-	for(i = 1; i <= MAXIMA_LONGITUD; i++){
-		if (frecuenciaPalabras[i] > maximo)
-			maximo = frecuenciaPalabras[i];
-	}
-	
-	for (i = maximo; i > 0; i--){
-		for(j = 1; j <= MAXIMA_LONGITUD; j++){
-			if(frecuenciaPalabras[j] >= i)
-				printf("*\t");
-            else
-                printf("\t");
-		}
-		printf("\n");
-	}
-	
-	for(i = 1; i <= MAXIMA_LONGITUD; i++)
-		printf("%d\t", i);
-}
-
+//Definiciones
 void dibujarHistogramaHorizontalVacio(struct dataset *data){
 	printf(
 	"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -158,6 +137,42 @@ void graficar_histograma_horizontal_svg(struct dataset *data){
 
 }
 
+void graficar_histograma_horizontal(int *frecuenciaPalabras){
+    int i, j = 0;
+    for(i = 1; i <= MAXIMA_LONGITUD; i++){ 
+            printf("\n%d\t", i);
+            for(j = 0; j < frecuenciaPalabras[i]; j++)
+                printf("*"); 
+
+            if (frecuenciaPalabras[i] == 0)
+                printf(" ");   
+    }
+}
+
+void graficar_histograma_vertical(int *frecuenciaPalabras){
+    int i, j, maximo = 0;
+
+    maximo = frecuenciaPalabras[1];
+
+	for(i = 1; i <= MAXIMA_LONGITUD; i++){
+		if (frecuenciaPalabras[i] > maximo)
+			maximo = frecuenciaPalabras[i];
+	}
+	
+	for (i = maximo; i > 0; i--){
+		for(j = 1; j <= MAXIMA_LONGITUD; j++){
+			if(frecuenciaPalabras[j] >= i)
+				printf("*\t");
+            else
+                printf("\t");
+		}
+		printf("\n");
+	}
+	
+	for(i = 1; i <= MAXIMA_LONGITUD; i++)
+		printf("%d\t", i);
+}
+
 void dibujarHistogramaVerticalVacio(struct dataset *data){
 	printf(
 	"<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n"
@@ -200,7 +215,7 @@ void dibujarEjeYConEtiquetasVertical(int frecuenciaPalabrasMaxima, int *coordena
 	
 	//Para que no desborde
 	if(frecuenciaPalabrasMaxima < 6) {
-		printf("<text x=\"25\" y=\"50\" transform=\"rotate(-90 25,50)\" class=\"label\">%s</text>\n", data->tituloEjeY);	
+		printf("<text x=\"25\" y=\"50\" text-anchor=\"end\" transform=\"rotate(-90 25,50)\" class=\"label\">%s</text>\n", data->tituloEjeY);	
 	} else {
 		printf("<text x=\"25\" y=\"%d\" text-anchor=\"middle\" transform=\"rotate(-90 25,%d)\" class=\"label\">%s</text>\n", coordenadaYTitulo, coordenadaYTitulo, data->tituloEjeY);
 	}
