@@ -29,7 +29,7 @@ Este lenguaje está diseñado para facilitar la creación y manipulación de gr�
 - `_` indica un valor que debe ser completado posteriormente.
 
 ### Expresiones Regulares
-
+```
 IDENTIFICADOR   ::= [a-z][a-zA-Z0-9_]*
 
 TIPO            ::= tipo\((circulo | cuadrado | elipse | linea | texto)\)
@@ -55,12 +55,12 @@ COPIA           ::= &  # Indica que se debe copiar el valor existente
 MARCADOR        ::= _   # Indica un valor a completar
 
 *FIGURA         ::= *figura # Indica que la figura tendrá una posición relativa a su figura padre 
-
+```
 
 ## Sintactica
 
 La sintaxis del lenguaje se describe utilizando una notación BNF (Backus-Naur Form). A continuación se presentan las definiciones relevantes:
-
+```
 <programa>      ::= <figura> | <base> | <grupo>*
 
 <figura>        ::= <IDENTIFICADOR> { <atributos> }
@@ -88,7 +88,7 @@ La sintaxis del lenguaje se describe utilizando una notación BNF (Backus-Naur F
 <variable>     ::= _  # Marcador a completar
 
 <figura_relativa> ::= * <IDENTIFICADOR> { ... }  # Figura con posición relativa
-
+```
 
 ## Semántica
 
