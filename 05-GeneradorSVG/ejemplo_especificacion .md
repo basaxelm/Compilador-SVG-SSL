@@ -1,3 +1,6 @@
+![alt text](image.png)
+
+```
 figura tituloPrincipal{
     tipo(texto, "Grafica SVG");
     tamanio(20);
@@ -114,6 +117,5 @@ base linV{
 linV l{posicion((30,&),(30,&))}
 linV m{posicion((90,&),(90,&))}
 linV n{posicion((150,&),(150,&))}
+```
 
-
-![alt text](image.png)
