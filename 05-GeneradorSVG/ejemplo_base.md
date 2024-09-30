@@ -40,17 +40,17 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
 - Entrada:
     ```C
     figura circulo1 {
-        tipo(circulo);
-        tamanio(r5);
-        posicion(100, 150);
-        relleno(azul);
-        borde(negro, 2, trazo(sólido));
+    tipo(circulo);
+    tamanio(r5);                # Radio de 5
+    posicion(100, 150);         # Centro en (100, 150)
+    relleno(azul);              # Color de relleno azul
+    borde(negro, 2, trazo(sólido));  # Borde negro de grosor 2
     }
     ```
 - Salida:
     ```SVG
     <svg width="300" height="300">
-        <circle cx="100" cy="150" r="5" fill="blue" stroke="black" stroke-width="2" stroke-dasharray="solid"/>
+        <circle cx="100" cy="150" r="5" fill="blue" stroke="black" stroke-width="2"/>
     </svg>
     ```
 
@@ -58,11 +58,11 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
 - Entrada:
     ```C
     figura rectangulo1 {
-        tipo(rectangulo);
-        tamanio(80, 40);
-        posicion(50, 50);
-        relleno(rojo);
-        borde(negro, 3, trazo(punteado));
+    tipo(rectangulo);
+    tamanio(80, 40);            # Ancho 80, alto 40
+    posicion(50, 50);           # Esquina superior izquierda en (50, 50)
+    relleno(rojo);              # Color de relleno rojo
+    borde(negro, 3, trazo(punteado));  # Borde negro de grosor 3, punteado
     }
     ```
 - Salida:
@@ -70,7 +70,6 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
     <svg width="300" height="300">
         <rect x="50" y="50" width="80" height="40" fill="red" stroke="black" stroke-width="3" stroke-dasharray="5,5"/>
     </svg>
-
     ```
 
 ### Ejemplo 3: Línea
@@ -78,12 +77,11 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
     ```C
     figura linea1 {
         tipo(linea);
-        tamanio(d10);
-        posicion(10, 10);
-        relleno(transparente);
-        borde(verde, 1, trazo(sólido));
-    }
-
+        tamanio(d10);               # Diámetro de 10
+        posicion(10, 10);           # Posición inicial en (10, 10)
+        relleno(transparente);      # Sin relleno
+        borde(verde, 1, trazo(sólido));  # Borde verde de grosor 1
+        }
     ```
 - Salida:
     ```SVG
@@ -96,20 +94,21 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
 - Entrada:
     ```C
     grupo grupo1 = agrupar {
-        figura rectangulo2 {
-            tipo(rectangulo);
-            tamanio(100, 50);
-            posicion(10, 10);
-            relleno(amarillo);
-            borde(negro, 1, trazo(sólido));
-        }
-        figura circulo2 {
-            tipo(circulo);
-            tamanio(r10);
-            posicion(80, 30);
-            relleno(verde);
-        }
+    figura rectangulo2 {
+        tipo(rectangulo);
+        tamanio(100, 50);        # Ancho 100, alto 50
+        posicion(10, 10);        # Esquina superior izquierda en (10, 10)
+        relleno(amarillo);       # Color de relleno amarillo
+        borde(negro, 1, trazo(sólido));  # Borde negro de grosor 1
     }
+    figura circulo2 {
+        tipo(circulo);
+        tamanio(r10);            # Radio de 10
+        posicion(80, 30);        # Centro en (80, 30)
+        relleno(verde);          # Color de relleno verde
+    }
+    }
+
     ```
 - Salida:
     ```SVG
@@ -124,19 +123,19 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
     ```C
     base baseCirculo {
         tipo(circulo);
-        tamanio(r10);
-        relleno(azul);
+        tamanio(r10);               # Radio de 10
+        relleno(azul);              # Color de relleno azul
     }
 
     figura circulo1 {
-        copia(baseCirculo);
-        posicion(50, 50);
+        figura baseCirculo;         # Usando la base
+        posicion(50, 50);           # Centro en (50, 50)
     }
 
     figura circulo2 {
-        copia(baseCirculo);
-        posicion(100, 100);
-        relleno(rojo);  # Cambia el color para esta figura
+        figura baseCirculo;         # Usando la base
+        posicion(100, 100);         # Centro en (100, 100)
+        relleno(rojo);              # Cambia el color a rojo
     }
     ```
 - Salida:
@@ -152,18 +151,17 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
     ```C
     figura figuraPadre {
         tipo(rectangulo);
-        tamanio(100, 100);
-        posicion(50, 50);
-        relleno(azul);
+        tamanio(100, 100);          # Ancho 100, alto 100
+        posicion(50, 50);           # Esquina superior izquierda en (50, 50)
+        relleno(azul);              # Color de relleno azul
     }
 
     figura figuraHija {
         tipo(circulo);
-        tamanio(r20);
-        posicion(75, 75);
-        relleno(amarillo);
-        borde(rojo, 2, trazo(sólido));
-        posicion_relativa(figuraPadre);
+        tamanio(r20);               # Radio de 20
+        posicion(75, 75);           # Centro en (75, 75) relativo a figuraPadre
+        relleno(amarillo);          # Color de relleno amarillo
+        borde(rojo, 2, trazo(sólido));  # Borde rojo de grosor 2
     }
     ```
 - Salida:
@@ -180,25 +178,25 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
     # Este es un ejemplo de múltiples figuras
     figura figura1 {
         tipo(cuadrado);
-        tamanio(50, 50);
-        posicion(10, 10);
-        relleno(verde);
+        tamanio(50, 50);            # Ancho y alto de 50
+        posicion(10, 10);           # Esquina superior izquierda en (10, 10)
+        relleno(verde);             # Color de relleno verde
     }
 
     figura figura2 {
         tipo(cuadrado);
-        tamanio(30, 30);
-        posicion(70, 10);
-        relleno(rojo);
-        borde(negro, 1, trazo(sólido));
+        tamanio(30, 30);            # Ancho y alto de 30
+        posicion(70, 10);           # Esquina superior izquierda en (70, 10)
+        relleno(rojo);              # Color de relleno rojo
+        borde(negro, 1, trazo(sólido));  # Borde negro de grosor 1
     }
 
     # Un círculo
     figura figura3 {
         tipo(circulo);
-        tamanio(r15);
-        posicion(100, 100);
-        relleno(azul);
+        tamanio(r15);               # Radio de 15
+        posicion(100, 100);         # Centro en (100, 100)
+        relleno(azul);              # Color de relleno azul
     }
     ```
 - Salida:
@@ -207,5 +205,5 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
         <rect x="10" y="10" width="50" height="50" fill="green"/>
         <rect x="70" y="10" width="30" height="30" fill="red" stroke="black" stroke-width="1"/>
         <circle cx="100" cy="100" r="15" fill="blue"/>
-    </svg>    
+    </svg> 
     ```

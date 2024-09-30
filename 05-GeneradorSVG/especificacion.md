@@ -107,7 +107,7 @@ El lenguaje permite la definición de figuras geométricas a través de estructu
     - relleno: Si no se especifica, el relleno puede ser transparente o de un color por defecto (como blanco).
     - borde: Si no se define, puede no haber borde o aplicarse un borde por defecto de color negro y grosor mínimo.
 - **Figuras Relativas**: `*figura` indica que esta figura tendrá una posición relativa a su figura padre. Si no tiene figura padre, no tendrá ningún efecto.
-- **Secuencia de Ejecución**: Las figuras se dibujan en el orden en que son definidas en el programa. Si una figura es definida antes que otra, significa que figuras dibujadas más tarde se colocarán por debajo de las figuras anteriores si ocupan la misma área del lienzo.
+- **Secuencia de Ejecución**: Las figuras se dibujan en el orden en que son definidas en el programa. Si una figura es definida antes que otra,   significa que figuras dibujadas más tarde se colocarán por debajo de las figuras anteriores si ocupan la misma área del lienzo.
 - **Tipo de Figura**: Cada figura tiene un conjunto de parámetros esperados según su tipo.
     - Un circulo debe recibir un valor de radio o diámetro.
     - Un rectangulo debe tener definidos ancho y alto.
