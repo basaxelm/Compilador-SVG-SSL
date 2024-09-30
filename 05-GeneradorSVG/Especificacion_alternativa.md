@@ -93,7 +93,7 @@ Se permite cualquier cantidad de espacios en blanco (incluyendo tabs y saltos de
 ---
 
 # Sintaxis
-
+```C
 <programa> ::= <figura>*
 <figura> ::= <rectangulo> | <circulo> | <elipse> | <linea>
 <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color>
@@ -109,6 +109,7 @@ Se permite cualquier cantidad de espacios en blanco (incluyendo tabs y saltos de
 <grosor> ::= <numero>
 <numero> ::= [0-9]+
 <color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco"
+```
 
 ---
 
