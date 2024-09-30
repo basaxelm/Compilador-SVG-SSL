@@ -96,18 +96,33 @@ El lenguaje permite la definición de figuras geométricas a través de estructu
 
 ### Reglas Semánticas
 
-- **Obligatoriedad**: Los atributos `tipo`, `tamanio`, y `posicion` son obligatorios para la creación de una figura o base. Si los otros atributos no son especificados, se cargarán valores por defecto.
-  
-- **Copia de Figuras**: Al copiar una figura, se puede modificar solo uno de los parámetros usando `&`, lo que indica que se debe copiar el valor existente en esa posición. Esto permite una rápida modificación sin necesidad de redefinir todos los atributos.
+- **Obligatoriedad**: Una figura debe contener obligatoriamente los atributos tipo, tamanio, y posicion. Si alguno de estos atributos está ausente, se generará un error semántico. Atributos opcionales como `relleno` y `borde` permiten personalizar el estilo de la figura. Si no se especifican, se utilizarán valores predeterminados.
+
+- **Reutilización de Figuras**: El lenguaje permite la reutilización de figuras y atributos para facilitar la creación de gráficos repetitivos o similares. Al usar el operador `&`, una figura puede copiar todos los atributos de una figura previamente definida, permitiendo modificaciones en atributos específicos sin necesidad de redefinir la figura entera. La semántica de este operador indica que solo los valores modificados serán sobreescritos, mientras que los demás se mantienen igual.
+  - Ejemplo: Si la figura figura1 tiene definidos un tamanio y un posicion, figura2 &figura1 copiará esos atributos, y el usuario podrá modificar solo los atributos deseados.
   
 - **Bases**: Las bases permiten crear moldes a partir de los cuales se pueden generar múltiples instancias, donde los valores no especificados quedan como variables a completar posteriormente. Este enfoque facilita la creación de varias figuras similares sin redundancia en el código.
-  
+- **Valores por Defecto**: Cuando ciertos atributos opcionales no se especifican (como el relleno o borde), el sistema aplicará valores por defecto. Estos valores son definidos en la implementación del lenguaje, y permiten que las figuras se dibujen correctamente incluso sin todas las especificaciones detalladas.
+  - Valores por Defecto Predeterminados:
+    - relleno: Si no se especifica, el relleno puede ser transparente o de un color por defecto (como blanco).
+    - borde: Si no se define, puede no haber borde o aplicarse un borde por defecto de color negro y grosor mínimo.
 - **Figuras Relativas**: `*figura` indica que esta figura tendrá una posición relativa a su figura padre. Si no tiene figura padre, no tendrá ningún efecto.
-
+- **Secuencia de Ejecución**: Las figuras se dibujan en el orden en que son definidas en el programa. Si una figura es definida antes que otra, significa que figuras dibujadas más tarde se colocarán por debajo de las figuras anteriores si ocupan la misma área del lienzo.
+- **Tipo de Figura**: Cada figura tiene un conjunto de parámetros esperados según su tipo.
+    - Un circulo debe recibir un valor de radio o diámetro.
+    - Un rectangulo debe tener definidos ancho y alto.
+    - Las lineas requieren las posiciones de inicio y fin.
+  
 ### Restricciones Semánticas
 
 - **Tipos de Datos**: Cada tipo de figura recibe un conjunto específico de parámetros. Por ejemplo, un círculo puede recibir radio (R) o diámetro (D), mientras que un rectángulo requiere ancho y alto. Esto asegura que cada figura tenga los atributos adecuados para su representación.
   
 - **Variables a Completar**: El uso de `_` en la definición de bases permite que estos valores sean completados posteriormente, garantizando flexibilidad en la creación de instancias. Esto significa que se pueden definir moldes generales que se adaptan a diferentes contextos.
 
-
+- **Atributos Obligatorios**: No se puede crear una figura sin los atributos obligatorios: tipo, tamanio y posicion. Si alguno de estos atributos falta, se generará un error y la figura no se dibujará.
+- **Duplicidad de Atributos**: No se pueden definir atributos obligatorios más de una vez para la misma figura. Si un atributo, como tamanio, se especifica varias veces, el sistema tomará únicamente el último valor definido y ignorará los anteriores
+- **Valores Incompatibles**: No se puede utilizar un tamanio incompatible con el tipo de figura. Por ejemplo, un circulo debe recibir un radio o diámetro, mientras que un rectangulo necesita ancho y alto. Si se proporcionan valores inadecuados, se generará un error semántico.
+- **Figuras Relativas**: Una figura no puede ser relativa (*figura) si no tiene una figura padre definida. Esto resultará en un error, ya que no puede calcular su posición sin un contexto de referencia.
+- **Copia de Figuras**: No se puede usar el operador & para copiar atributos de una figura que no ha sido definida previamente. Esto causará un error de referencia, impidiendo la ejecución del programa.
+- **Valores por Defecto**: Si se utilizan valores por defecto para relleno o borde, estos no pueden ser modificados una vez la figura ha sido dibujada. Cambiar estos atributos después de la creación de la figura generará un error, ya que no se puede modificar el estado de la figura una vez que se ha completado su dibujo.
+- **Espacios y Delimitadores**: Se permite un número indefinido de espacios entre atributos, pero no se pueden utilizar delimitadores inválidos. Por ejemplo, usar caracteres no permitidos (como símbolos extraños) como parte de los identificadores o atributos resultará en un error de sintaxis.

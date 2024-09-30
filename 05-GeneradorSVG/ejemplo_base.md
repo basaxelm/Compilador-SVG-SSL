@@ -33,3 +33,179 @@ Grupo1 {relleno(verde)}          ##por ejemplo quiero crear varias figuras de di
 *figura7{
     ...
 }                   ##de fundionamiento similar a figura1 pero LA POSICION ES RELATIVA a la figura que lo contiene(lo que se busca es una forma facil de anidar o agrupar elementos), puede contener otra *figura si la figura uno cambiara de posicion al tratarse de posiciones relativas se desplazan todas juntas, por ejemplo un texto dentro de un circulo dentro de un cuadrado( si el tamaño de *figura7 fuese mucho mayor a figura 1 la taparia), si se diera una posicion relativa que superan los limites se toma el valor de ete ultimo.
+
+---
+# Más ejemplos:
+### Ejemplo 1: Círculo Simple
+- Entrada:
+    ```C
+    figura circulo1 {
+        tipo(circulo);
+        tamanio(r5);
+        posicion(100, 150);
+        relleno(azul);
+        borde(negro, 2, trazo(sólido));
+    }
+    ```
+- Salida:
+    ```SVG
+    <svg width="300" height="300">
+        <circle cx="100" cy="150" r="5" fill="blue" stroke="black" stroke-width="2" stroke-dasharray="solid"/>
+    </svg>
+    ```
+
+### Ejemplo 2: Rectángulo con Borde
+- Entrada:
+    ```C
+    figura rectangulo1 {
+        tipo(rectangulo);
+        tamanio(80, 40);
+        posicion(50, 50);
+        relleno(rojo);
+        borde(negro, 3, trazo(punteado));
+    }
+    ```
+- Salida:
+    ```SVG
+    <svg width="300" height="300">
+        <rect x="50" y="50" width="80" height="40" fill="red" stroke="black" stroke-width="3" stroke-dasharray="5,5"/>
+    </svg>
+
+    ```
+
+### Ejemplo 3: Línea
+- Entrada:
+    ```C
+    figura linea1 {
+        tipo(linea);
+        tamanio(d10);
+        posicion(10, 10);
+        relleno(transparente);
+        borde(verde, 1, trazo(sólido));
+    }
+
+    ```
+- Salida:
+    ```SVG
+    <svg width="300" height="300">
+        <line x1="10" y1="10" x2="20" y2="10" stroke="green" stroke-width="1"/>
+    </svg>
+    ```
+
+### Ejemplo 4: Grupo de figuras
+- Entrada:
+    ```C
+    grupo grupo1 = agrupar {
+        figura rectangulo2 {
+            tipo(rectangulo);
+            tamanio(100, 50);
+            posicion(10, 10);
+            relleno(amarillo);
+            borde(negro, 1, trazo(sólido));
+        }
+        figura circulo2 {
+            tipo(circulo);
+            tamanio(r10);
+            posicion(80, 30);
+            relleno(verde);
+        }
+    }
+    ```
+- Salida:
+    ```SVG
+    <svg width="300" height="300">
+        <rect x="10" y="10" width="100" height="50" fill="yellow" stroke="black" stroke-width="1"/>
+        <circle cx="80" cy="30" r="10" fill="green"/>
+    </svg>
+    ```
+
+### Ejemplo 5: Base y Copia de Figura
+- Entrada:
+    ```C
+    base baseCirculo {
+        tipo(circulo);
+        tamanio(r10);
+        relleno(azul);
+    }
+
+    figura circulo1 {
+        copia(baseCirculo);
+        posicion(50, 50);
+    }
+
+    figura circulo2 {
+        copia(baseCirculo);
+        posicion(100, 100);
+        relleno(rojo);  # Cambia el color para esta figura
+    }
+    ```
+- Salida:
+    ```SVG
+    <svg width="300" height="300">
+        <circle cx="50" cy="50" r="10" fill="blue"/>
+        <circle cx="100" cy="100" r="10" fill="red"/>
+    </svg>
+    ```
+
+### Ejemplo 6: Figura Relativa
+- Entrada:
+    ```C
+    figura figuraPadre {
+        tipo(rectangulo);
+        tamanio(100, 100);
+        posicion(50, 50);
+        relleno(azul);
+    }
+
+    figura figuraHija {
+        tipo(circulo);
+        tamanio(r20);
+        posicion(75, 75);
+        relleno(amarillo);
+        borde(rojo, 2, trazo(sólido));
+        posicion_relativa(figuraPadre);
+    }
+    ```
+- Salida:
+    ```SVG
+    <svg width="300" height="300">
+        <rect x="50" y="50" width="100" height="100" fill="blue"/>
+        <circle cx="75" cy="75" r="20" fill="yellow" stroke="red" stroke-width="2"/>
+    </svg>  
+    ```
+
+### Ejemplo 7: Varios Atributos con Espacios y Comentarios
+- Entrada:
+    ```C
+    # Este es un ejemplo de múltiples figuras
+    figura figura1 {
+        tipo(cuadrado);
+        tamanio(50, 50);
+        posicion(10, 10);
+        relleno(verde);
+    }
+
+    figura figura2 {
+        tipo(cuadrado);
+        tamanio(30, 30);
+        posicion(70, 10);
+        relleno(rojo);
+        borde(negro, 1, trazo(sólido));
+    }
+
+    # Un círculo
+    figura figura3 {
+        tipo(circulo);
+        tamanio(r15);
+        posicion(100, 100);
+        relleno(azul);
+    }
+    ```
+- Salida:
+    ```SVG
+    <svg width="300" height="300">
+        <rect x="10" y="10" width="50" height="50" fill="green"/>
+        <rect x="70" y="10" width="30" height="30" fill="red" stroke="black" stroke-width="1"/>
+        <circle cx="100" cy="100" r="15" fill="blue"/>
+    </svg>    
+    ```
