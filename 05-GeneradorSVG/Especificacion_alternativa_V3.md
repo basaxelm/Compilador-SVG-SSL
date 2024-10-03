@@ -1,0 +1,447 @@
+# Visión del Lenguaje:
+El lenguaje diseñado esta enfocado en ser eficiente en terminos de compilacion, por el lado del usuario que desee describir figuras geométricas de manera sencilla, se espera que el mismo tenga conocimiento sobre el funcionamiento del mismo, por lo cual es recomendable leer la presente especificacion. A continuación, se detallan los aspectos clave de esta visión:
+
+- Nivel de complejidad de Uso:
+El lenguaje debe ser fácil de aprender y entender. Cualquier usuario con conocimientos básicos de geometría y colores debe poder utilizarlo sin complicaciones.
+La sintaxis debe ser clara y concisa. Por ejemplo, el uso de palabras clave como "R" para rectángulo o "C" para círculo permite que el lenguaje sea intuitivo, minimizando la necesidad de recordar palabras largas y complejas. 
+
+- Modularidad:
+Si bien el lenguaje inicialmente soportará formas básicas como rectángulos, círculos, elipses y líneas, debe ser lo suficientemente modular para que en el futuro se puedan agregar más figuras y atributos, como polígonos.
+El diseño modular del lenguaje permitirá que nuevos tipos de figuras y propiedades se añadan con un mínimo esfuerzo, manteniendo la estructura original.
+Además, el lenguaje permite la reutilización de figuras mediante el uso de referencias y bases. Las bases permiten definir figuras incompletas que pueden ser reutilizadas posteriormente con valores faltantes, promoviendo la economía de código y la reutilización efectiva.
+
+- Claridad y Robustez:
+El lenguaje debe tener un comportamiento predecible. Los usuarios deben saber exactamente qué esperar de cada comando que ingresen.
+Debe manejar errores de manera robusta, informando al usuario cuando se ingresan comandos o atributos incorrectos, sin causar fallos en la ejecución.
+Para mejorar la robustez, se han definido mecanismos de verificación de sintaxis que alertan sobre entradas inválidas, al mismo tiempo que se ignoran errores menores, como espacios en blanco adicionales. El lenguaje informa al usuario de manera clara sobre cualquier error importante, permitiendo que este pueda corregirlo sin problemas.
+
+---
+
+# Programas Ejemplos:
+## Ejemplo mínimo:
+#### Entrada: ```R 10 20 100 50 rojo .```
+
+#### Salida en SVG:
+```xml
+<rect x="10" y="20" width="100" height="50" fill="red" />
+```
+
+## Ejemplo que demuestre todas las características del lenguaje:
+![SVGrafica](https://imgur.com/fVXzzCC.png)
+
+# Especificación del nivel Léxico mediante Regex:
+El léxico del lenguaje define los tokens que se aceptarán en las entradas. Los tokens principales corresponden a figuras geométricas, coordenadas, tamaños y colores. A continuación se presentan los tokens utilizando expresiones regulares:
+
+1. FIGURA:
+El lenguaje acepta cuatro tipos de figuras: rectángulo, círculo, elipse y línea, representados por una letra específica:
+   - R → Rectángulo
+   - C → Círculo
+   - E → Elipse
+   - L → Línea
+   - T → Texto
+  
+    Regex:
+    ```regex
+    (R|C|E|L|T)
+    ```
+2. CONSTANTE:
+Los valores para las coordenadas (X, Y), tamaños (ancho, alto), tamaños fuentes (para texto) y radios se representan por números enteros.
+
+    Regex para un número entero:
+    ```regex
+    \d+
+    ```
+3. CADENA_LITERAL:
+El contenido del texto debera insertarse entre comillas ("").
+
+    Regex para una cadena de caracteres:
+    ```regex
+    \".*\"
+    ```
+4. COLOR:
+Los colores aceptados en el lenguaje se limitan a un conjunto predefinido de nombres de colores en español:
+    - rojo → red
+    - verde → green
+    - azul → blue
+    - amarillo → yellow
+    - negro → black
+    - blanco → white
+
+    Regex para colores:
+    ```regex
+    (rojo|verde|azul|amarillo|negro|blanco)
+    ```
+5. ESPACIO:
+Se permite cualquier cantidad de espacios en blanco (incluyendo tabs y saltos de línea) entre los tokens, los cuales serán ignorados.
+
+    Regex para espacios opcionales:
+    ```regex
+    \s*
+    ```
+6. DELIMITADOR
+Indica el fin de una instrucción o declaración dentro del programa.
+
+    Regex para el relimitador
+    ```regex
+    \.
+    ```
+7. PALABRA_CLAVE
+Las palabras clave son términos especiales en nuestro lenguaje, como 'SET', que define figuras completas o moldes con atributos opcionales (marcados con '_'), permitiendo su reutilización y completado posterior.
+
+Regex para colores:
+    ```regex
+    (SET)
+    ```
+8. OPERADOR
+Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identificadores, '@' para referenciar figuras existentes, y '::' para completar figuras parcialmente definidas.
+
+Regex para operadores:
+    ```regex
+    (= | @ | ::)
+    ```
+
+---
+
+# Especificación del nivel Sintáctico mediante BNF
+> NOTA: NO SE SI LOS LEXEMAS COMO "R", "SET" TIENEN Q ESTAR EN NO-TERMINALES, VER DESPUES
+```C
+<programa> ::= <figura> | <definicion_figura> | <referencia_y_completado>
+<definicion_figura> ::= "SET" <identificador> "=" <figura> | "SET" <identificador> "=" <figura_molde>
+<identificador> ::= <letra> | <identificador> <letra> | <identificador> <dígito>
+<letra> ::= "A" | "B" | "C" | ... | "Z" | "a" | "b" | "c" | ... | "z" | "_"
+<dígito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
+<referencia_y_completado> ::= "@" <identificador> "::" <atributo_faltante>*
+
+<figura> ::= <rectangulo> | <circulo> | <elipse> | <linea> | <texto>
+<rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> "."
+<circulo> ::= "C" <coordenada> <coordenada> <radio> <color> "."
+<elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> "."
+<linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> "."
+<texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> "."
+<figura_molde> ::= <rectangulo_molde> | <circulo_molde> | <elipse_molde> | <linea_molde> | <texto_molde>
+<rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> "."
+<circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> "."
+<elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> "."
+<linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> "."
+<texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> "."
+<atributo_faltante> ::= <coordenada>|<ancho>|<alto>|<radio>|<radioX>|<radioY>|<grosor>|<fuente>|<color>|<contenido>
+<coordenada_o_faltante> ::= "_" | <coordenada>
+<ancho_o_faltante> ::= "_" | <ancho>
+<alto_o_faltante> ::= "_" | <alto>
+<radio_o_faltante> ::= "_" | <radio>
+<radioX_o_faltante> ::= "_" | <radiox>
+<radioY_o_faltante> ::= "_" | <radioy>
+<grosor_o_faltante> ::= "_" | <grosor>
+<fuente_o_faltante> ::= "_" | <fuente>
+<color_o_faltante> ::= "_" | <color>
+<contenido_o_faltante> ::= "_" | <contenido>
+<coordenada> ::= <digito>
+<ancho> ::= <digito>
+<alto> ::= <digito>
+<radio> ::= <digito>
+<radioX> ::= <digito>
+<radioY> ::= <digito>
+<grosor> ::= <digito>
+<fuente> ::= <digito>
+<color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco"
+<contenido> ::= '"' [a-zA-Z0-9,.!? ]+ '"'
+```
+
+---
+
+# Especificación del nivel semántico mediante LN:
+
+1. Constructo Programa
+   
+   Constructo sintactico:
+   ```
+    <programa> ::= <figura> | <definicion_figura> | <referencia_y_completado>
+   ```
+   Especificación del comportamiento:
+   - El constructo actúa como el punto de entrada del intérprete o compilador. Dependiendo de la elección, se dibujaa una de las tres posibles estructuras (una figura, una definición de figura, o una referencia y completado de una figura) y se ejecuta la lógica asociada a esa opción.
+  
+    Restricciones Semánticas:
+    - Un programa debe consistir en una figura válida, una definición de figura, o una referencia y completado.
+    - Si no se cumple ninguna de esas tres opciones, el programa no es semánticamente válido.
+
+2. Estructura Figura
+   
+   Constructo sintactico:
+   ```
+   <figura> ::= <rectangulo> | <circulo> | <elipse> | <linea> | <texto>
+   ```
+   Especificación del comportamiento:
+   - Según la figura específica seleccionada, el comportamiento será dibujar la figura correspondiente con los atributos proporcionados
+    
+   Restricciones Semánticas:
+   - La figura debe ser una de las formas válidas: un rectángulo, círculo, elipse, línea o texto.
+   - Cada figura tiene atributos obligatorios que deben estar bien definidos (como coordenadas, tamaños, colores)
+   - Cada figura tiene un conjunto de atributos específicos en un orden determinado. Estos atributos no son intercambiables entre figuras, por lo que cada tipo de figura debe respetar el formato de atributos que le corresponde
+  
+3. Estructura Rectangulo
+   
+   Constructo sintactico:
+    ```
+    <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> "."
+    ```
+    Especificación del Comportamiento:
+    - Se dibuja un rectángulo de acuerdo con las coordenadas de inicio, con el ancho, alto y color especificados.
+    - En caso de no especificarse un color, se aplicará el color por defecto "negro"
+
+    Restricciones Semánticas:
+    - No es posible invertir los atributos en el orden que uno quisiera, cada figura tiene su respectivo orden a ingresar de atributos
+    - No es posible ingresar coordenadas, tamaños o cualquier otra cosa con valores negativos o decimales.
+    - Es importante que esten completos todos los atributos, no es posible usar el operador "_" acá
+    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error.
+    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
+    - De ingresarse otro color que no es válido, se informará que el color ingresado no es correcto.
+
+4. Estructura Circulo
+   
+   Constructo sintactico:
+   ```
+    <circulo> ::= "C" <coordenada> <coordenada> <radio> <color> "."
+   ```
+   Especificación del comportamiento:
+   - Dibuja un círculo con las coordenadas dadas como centro, el radio especificado, y el color elegido.
+
+   Restricciones Semánticas:
+   - Las coordenadas deben ser válidas y especificar el centro del círculo.
+   - El radio debe ser un valor positivo.
+   - El color debe ser uno de los colores válidos
+
+5. Estructura Elipse
+   
+   Constructo sintactico:
+   ```
+    <elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> "."
+   ```
+   Especificación del comportamiento:
+   - Dibuja una elipse con los radios especificados (radioX y radioY) a partir de un centro dado por las coordenadas.
+
+   Restricciones Semánticas:
+   - Las coordenadas deben ser válidas y especificar el centro de la elipse.
+   - Los valores radioX y radioY deben ser números positivos.
+   - El color debe ser uno de los colores válidos
+
+6. Estructura Linea
+   
+   Constructo sintactico:
+   ```
+    <linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> "."
+   ```
+   Especificación del comportamiento:
+   - Dibuja una línea desde el primer par de coordenadas hasta el segundo par, con el grosor y color especificados.
+
+   Restricciones Semánticas:
+   - Las coordenadas deben ser válidas, especificando los puntos de inicio y fin de la línea.
+   - El grosor debe ser un valor positivo.
+   - El color debe ser uno de los colores válidos
+
+7. Estructura Texto
+   
+   Constructo sintactico:
+   ```
+    <texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> "."
+   ```
+   Especificación del comportamiento:
+   - Dibuja un texto en la posición especificada, con el color dado, y con el contenido proporcionado.
+
+   Restricciones Semánticas:
+   - Las coordenadas deben ser válidas, especificando la posición donde se colocará el texto.
+   - El color debe ser uno de los colores válidos.
+   - El contenido del texto debe estar entre comillas y puede incluir letras, dígitos y algunos signos de puntuación.
+
+8. Estructura Definición Figura
+   
+   Constructo sintactico:
+   ```
+    <definicion_figura> ::= "SET" <identificador> "=" <figura> | "SET" <identificador> "=" <figura_molde>
+   ```
+   Especificación del comportamiento:
+   - Esta regla permite definir una figura o un molde de figura bajo un nombre específico, lo que permite reutilizar ese nombre más adelante en el programa.
+
+   Restricciones Semánticas:
+   - El identificador que se utiliza con SET debe ser único en el contexto del programa, para evitar redefiniciones conflictivas.
+   - La figura o figura molde debe estar correctamente definida según las reglas sintácticas del lenguaje.
+
+9. Estructura Figura Molde
+    
+   Constructo sintactico:
+   ```
+    <figura_molde> ::= <rectangulo_molde> | <circulo_molde> | <elipse_molde> | <linea_molde> | <texto_molde>
+   ```
+   Especificación del comportamiento:
+   - Completar
+
+   Restricciones Semánticas:
+   - Completar
+
+10. Estructura Rectangulo Molde
+   
+   Constructo sintactico:
+   ```
+    <rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> "."
+   ```
+   Especificación del comportamiento:
+   - Completar
+
+   Restricciones Semánticas:
+   - Completar
+
+11. Estructura Circulo Molde
+   
+   Constructo sintactico:
+   ```
+    <circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> "."
+   ```
+   Especificación del comportamiento:
+   - Completar
+
+   Restricciones Semánticas:
+   - Completar
+
+12. Estructura Elipse Molde
+   
+   Constructo sintactico:
+   ```
+    <elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> "."
+   ```
+   Especificación del comportamiento:
+   - Completar
+
+   Restricciones Semánticas:
+   - Completar
+
+13. Estructura Linea Molde
+   
+   Constructo sintactico:
+   ```
+    <linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> "."
+   ```
+   Especificación del comportamiento:
+   - Completar
+
+   Restricciones Semánticas:
+   - Completar
+
+14. Estructura Texto Molde
+   
+   Constructo sintactico:
+   ```
+    <texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> "."
+   ```
+   Especificación del comportamiento:
+   - Completar
+
+   Restricciones Semánticas:
+   - Completar
+
+15. Estructura Referencia y Completado
+   
+   Constructo sintactico:
+   ```
+    <referencia_y_completado> ::= "@" <identificador> "::" <atributo_faltante>*
+   ```
+   Especificación del comportamiento:
+   - Permite usar y completar figuras previamente definidas mediante SET. Si una figura tenía partes faltantes, aquí se le completan los valores necesarios.
+   - Todo molde o definición de figura no será dibujado, será dibujado al completar sus atributos cuando es reutilizado. O simplemente reutilizado si ya tenía los atributos completos.
+
+   Restricciones Semánticas:
+   - El identificador referenciado debe haber sido previamente definido con SET
+   - Los atributos faltantes que se completen deben estar dentro de los tipos válidos de atributos (coordenadas, colores, radios, etc.). Y deben ingresarse en orden de acuerdo al orden de atributos que se omitieron en la definición de la figura reutilizable.
+   - El lenguaje no permite la sobreescritura de atributos en figuras ya definidas completamente. Si se intenta utilizar el operador '::' para modificar los atributos de una figura existente, esta acción no será posible, ya que el lenguaje no incluye un operador de sobreescritura. Una vez que se han especificado todos los atributos de una figura, estos no pueden ser alterados mediante operaciones adicionales.
+
+---
+
+# Más ejemplos de uso
+
+### 1. Crear un Rectángulo
+Para crear un rectángulo, debes ingresar un comando en el formato `R x y ancho alto color .`.
+
+#### Entrada: ```R 10 20 100 50 rojo .```
+
+#### Salida en SVG:
+```xml
+<rect x="10" y="20" width="100" height="50" fill="red" />
+```
+
+### 2. Crear un Círculo
+El comando para crear un círculo tiene el formato ```C cx cy radio color .```.
+
+#### Entrada: ```C 50 50 25 azul .```
+#### Salida en SVG:
+```xml
+<circle cx="50" cy="50" r="25" fill="blue" />
+```
+
+### 3. Crear una Elipse
+Para generar una elipse, el formato del comando es ```E cx cy radioX radioY color .```.
+
+#### Entrada: ```E 75 75 50 25 verde .```
+#### Salida en SVG:
+```xml
+<ellipse cx="75" cy="75" rx="50" ry="25" fill="green" />
+```
+
+### 4. Crear una Línea
+El formato para crear una línea es ```L x1 y1 x2 y2 color grosor .```.
+
+#### Entrada: ```L 10 10 100 100 negro 2 .```
+#### Salida: 
+```xml
+<line x1="10" y1="10" x2="100" y2="100" stroke="black" stroke-width="2" />
+```
+
+### 5. Uso de Valores por Defecto
+Si no se especifica un color, el sistema asigna el color negro por defecto.
+
+#### Entrada: ```R 20 30 80 40 .```
+#### Salida:
+```xml
+<rect x="20" y="30" width="80" height="40" fill="black" />
+```
+
+### 6. Manejo de Errores
+Si el número de parámetros es incorrecto o si los valores no son válidos, se mostrará un mensaje de error.
+
+#### Entrada: ```R 10 20 30 azul .```
+#### Salida: "Los atributos ingresados no son válidos o no coinciden con el número esperado"
+
+### 7. Comando con Espacios Adicionales
+Los espacios adicionales entre los parámetros no afectan el procesamiento del comando.
+
+#### Entrada: ```R    10   20    100   50    rojo .```
+
+#### Salida:
+```xml
+<rect x="10" y="20" width="100" height="50" fill="red" />
+```
+
+### 8. Definición de una figura con atributos incompletos y su completado
+Se utilizará la palabra reservada "SET" y los operadores de referencia y completado.
+
+#### Entrada: 
+```
+SET figura1 = R 10 20 30 _ "rojo"
+@figura1 :: 40
+```
+
+#### Salida:
+```xml
+<rect x="10" y="20" width="30" height="40" fill="red" />
+```
+
+### 8. Definición de una figura con atributos completos y su reutilización
+Se utilizará la palabra reservada "SET" y el operador de referencia.
+
+#### Entrada: 
+```
+SET figura1 = R 10 20 30 40 "rojo"
+@figura1
+```
+
+#### Salida:
+```xml
+<rect x="10" y="20" width="30" height="40" fill="red" />
+```

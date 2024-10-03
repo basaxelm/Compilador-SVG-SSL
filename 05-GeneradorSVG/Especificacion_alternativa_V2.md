@@ -3,8 +3,7 @@ El lenguaje diseñado esta enfocado en ser eficiente en terminos de compilacion,
 
 - Nivel de complejidad de Uso:
 El lenguaje debe ser fácil de aprender y entender. Cualquier usuario con conocimientos básicos de geometría y colores debe poder utilizarlo sin complicaciones.
-La sintaxis debe ser clara y concisa.  La sintaxis ha sido diseñada para ser clara y concisa. Por ejemplo, el uso de palabras clave como "R" para rectángulo o "C" para círculo permite que el lenguaje sea intuitivo, minimizando la necesidad de recordar palabras largas y complejas. 
-Aunque simple, el lenguaje requiere que el usuario conozca la cantidad de atributos que debe proveer para cada figura y el orden de los mismos, lo cual representa la principal complejidad. Por ejemplo, un rectángulo necesita coordenadas X, Y, ancho, alto y color en ese orden específico. Sin embargo, el lenguaje tolera errores menores como espacios adicionales o saltos de línea innecesarios, lo que le otorga flexibilidad en su uso.
+La sintaxis debe ser clara y concisa. Por ejemplo, el uso de palabras clave como "R" para rectángulo o "C" para círculo permite que el lenguaje sea intuitivo, minimizando la necesidad de recordar palabras largas y complejas. 
 
 - Modularidad:
 Si bien el lenguaje inicialmente soportará formas básicas como rectángulos, círculos, elipses y líneas, debe ser lo suficientemente modular para que en el futuro se puedan agregar más figuras y atributos, como polígonos.
