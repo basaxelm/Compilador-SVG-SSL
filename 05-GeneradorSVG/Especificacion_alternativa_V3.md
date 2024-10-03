@@ -81,21 +81,21 @@ Se permite cualquier cantidad de espacios en blanco (incluyendo tabs y saltos de
 6. DELIMITADOR
 Indica el fin de una instrucción o declaración dentro del programa.
 
-    Regex para el relimitador
+    Regex para el delimitador
     ```regex
     \.
     ```
 7. PALABRA_CLAVE
 Las palabras clave son términos especiales en nuestro lenguaje, como 'SET', que define figuras completas o moldes con atributos opcionales (marcados con '_'), permitiendo su reutilización y completado posterior.
 
-Regex para colores:
+    Regex para palabras clave:
     ```regex
     (SET)
     ```
 8. OPERADOR
 Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identificadores, '@' para referenciar figuras existentes, y '::' para completar figuras parcialmente definidas.
 
-Regex para operadores:
+    Regex para operadores:
     ```regex
     (= | @ | ::)
     ```
@@ -189,7 +189,7 @@ Regex para operadores:
     - En caso de no especificarse un color, se aplicará el color por defecto "negro"
 
     Restricciones Semánticas:
-    - No es posible invertir los atributos en el orden que uno quisiera, cada figura tiene su respectivo orden a ingresar de atributos
+    - No es posible invertir los atributos en el orden que uno quisiera
     - No es posible ingresar coordenadas, tamaños o cualquier otra cosa con valores negativos o decimales.
     - Es importante que esten completos todos los atributos, no es posible usar el operador "_" acá
     - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error.
@@ -232,6 +232,7 @@ Regex para operadores:
    ```
    Especificación del comportamiento:
    - Dibuja una línea desde el primer par de coordenadas hasta el segundo par, con el grosor y color especificados.
+   - Es posible que el usuario quiera dibujar una linea invisible, ingresando el grosor en 0.
 
    Restricciones Semánticas:
    - Las coordenadas deben ser válidas, especificando los puntos de inicio y fin de la línea.
@@ -260,6 +261,7 @@ Regex para operadores:
    ```
    Especificación del comportamiento:
    - Esta regla permite definir una figura o un molde de figura bajo un nombre específico, lo que permite reutilizar ese nombre más adelante en el programa.
+   - No se dibujará la figura porque es la definición de la misma
 
    Restricciones Semánticas:
    - El identificador que se utiliza con SET debe ser único en el contexto del programa, para evitar redefiniciones conflictivas.
@@ -278,7 +280,7 @@ Regex para operadores:
    - Completar
 
 10. Estructura Rectangulo Molde
-   
+    
    Constructo sintactico:
    ```
     <rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> "."
@@ -432,7 +434,7 @@ SET figura1 = R 10 20 30 _ "rojo"
 <rect x="10" y="20" width="30" height="40" fill="red" />
 ```
 
-### 8. Definición de una figura con atributos completos y su reutilización
+### 9. Definición de una figura con atributos completos y su reutilización
 Se utilizará la palabra reservada "SET" y el operador de referencia.
 
 #### Entrada: 
@@ -445,3 +447,36 @@ SET figura1 = R 10 20 30 40 "rojo"
 ```xml
 <rect x="10" y="20" width="30" height="40" fill="red" />
 ```
+
+### 10. Definición de una figura con atributos incompletos y su reutilización sin completar los atributos faltantes
+Se utilizará la palabra reservada "SET" y el operador de referencia.
+
+#### Entrada: 
+```
+SET figura1 = R 10 20 30 _ "rojo"
+@figura1
+```
+
+#### Salida: "No es posible dibujar la figura dado que no tiene los atributos completos"
+
+### 11. Definición de una figura con atributos incompletos y su completado con un orden erroneo
+Se utilizará la palabra reservada "SET" y el operador de referencia y completado.
+
+#### Entrada: 
+```
+SET figura1 = R 10 20 30 _ _
+@figura1 :: "rojo" 40
+```
+
+#### Salida: "No es posible dibujar la figura dado que se completo la figura con un orden no válido"
+
+### 12. Definición de una figura con atributos completos y un intento no válido de sobreescritura
+Se utilizará la palabra reservada "SET" y el operador de referencia y completado.
+
+#### Entrada: 
+```
+SET figura1 = R 10 20 30 40 "rojo"
+@figura1 :: R 10 20 30 40 "verde"
+```
+
+#### Salida: "No es posible dibujar la figura dado que no existe el concepto de sobreescritura en nuestro lenguaje (por el momento)"
