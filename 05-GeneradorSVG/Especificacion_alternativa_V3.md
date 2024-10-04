@@ -15,6 +15,9 @@ El lenguaje debe tener un comportamiento predecible. Los usuarios deben saber ex
 Debe manejar errores de manera robusta, informando al usuario cuando se ingresan comandos o atributos incorrectos, sin causar fallos en la ejecución.
 Para mejorar la robustez, se han definido mecanismos de verificación de sintaxis que alertan sobre entradas inválidas, al mismo tiempo que se ignoran errores menores, como espacios en blanco adicionales. El lenguaje informa al usuario de manera clara sobre cualquier error importante, permitiendo que este pueda corregirlo sin problemas.
 
+- Comentarios
+Los comentarios se inician con `#` y se extienden hasta el final de la línea. Para comentarios de multiples lineas se indican con `##` tanto al incio como al final.
+
 ---
 
 # Programas Ejemplos:
@@ -71,28 +74,21 @@ Los colores aceptados en el lenguaje se limitan a un conjunto predefinido de nom
     ```regex
     (rojo|verde|azul|amarillo|negro|blanco)
     ```
-5. ESPACIO:
-Se permite cualquier cantidad de espacios en blanco (incluyendo tabs y saltos de línea) entre los tokens, los cuales serán ignorados.
-
-    Regex para espacios opcionales:
-    ```regex
-    \s*
-    ```
-6. DELIMITADOR
+5. DELIMITADOR
 Indica el fin de una instrucción o declaración dentro del programa.
 
     Regex para el delimitador
     ```regex
     \.
     ```
-7. PALABRA_CLAVE
+6. PALABRA_CLAVE
 Las palabras clave son términos especiales en nuestro lenguaje, como 'SET', que define figuras completas o moldes con atributos opcionales (marcados con '_'), permitiendo su reutilización y completado posterior.
 
     Regex para palabras clave:
     ```regex
     (SET)
     ```
-8. OPERADOR
+7. OPERADOR
 Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identificadores, '@' para referenciar figuras existentes, y '::' para completar figuras parcialmente definidas.
 
     Regex para operadores:
@@ -106,13 +102,13 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 > NOTA: NO SE SI LOS LEXEMAS COMO "R", "SET" TIENEN Q ESTAR EN NO-TERMINALES, VER DESPUES
 ```C
 <programa> ::= <figura> | <definicion_figura> | <referencia_y_completado>
-<definicion_figura> ::= "SET" <identificador> "=" <figura> | "SET" <identificador> "=" <figura_molde>
+<definicion_figura> ::= "SET" <identificador> "=" <figura_molde> 
 <identificador> ::= <letra> | <identificador> <letra> | <identificador> <dígito>
-<letra> ::= "A" | "B" | "C" | ... | "Z" | "a" | "b" | "c" | ... | "z" | "_"
+<letra> ::= "a" | "b" | "c" | ... | "z" | "_"
 <dígito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
 <referencia_y_completado> ::= "@" <identificador> "::" <atributo_faltante>*
 
-<figura> ::= <rectangulo> | <circulo> | <elipse> | <linea> | <texto>
+<figura> ::= <rectangulo> | <circulo> | <elipse> | <linea> | <texto> 
 <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> "."
 <circulo> ::= "C" <coordenada> <coordenada> <radio> <color> "."
 <elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> "."
@@ -143,8 +139,11 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 <radioY> ::= <digito>
 <grosor> ::= <digito>
 <fuente> ::= <digito>
-<color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco"
-<contenido> ::= '"' [a-zA-Z0-9,.!? ]+ '"'
+<color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco" | ε
+<contenido> ::= <simbolo> | <contenido> <simbolo>
+<simbolo> ::= "a" | "b" | "c" | ... | "z" | "A" | "B" | "C" | ... | "Z" |  "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "_" | ...
+
+
 ```
 
 ---
@@ -175,7 +174,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     
    Restricciones Semánticas:
    - La figura debe ser una de las formas válidas: un rectángulo, círculo, elipse, línea o texto.
-   - Cada figura tiene atributos obligatorios que deben estar bien definidos (como coordenadas, tamaños, colores)
+   - Cada figura tiene atributos obligatorios que deben estar bien definidos (como coordenadas, tamaños)
    - Cada figura tiene un conjunto de atributos específicos en un orden determinado. Estos atributos no son intercambiables entre figuras, por lo que cada tipo de figura debe respetar el formato de atributos que le corresponde
   
 3. Estructura Rectangulo
@@ -353,6 +352,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    - El identificador referenciado debe haber sido previamente definido con SET
    - Los atributos faltantes que se completen deben estar dentro de los tipos válidos de atributos (coordenadas, colores, radios, etc.). Y deben ingresarse en orden de acuerdo al orden de atributos que se omitieron en la definición de la figura reutilizable.
    - El lenguaje no permite la sobreescritura de atributos en figuras ya definidas completamente. Si se intenta utilizar el operador '::' para modificar los atributos de una figura existente, esta acción no será posible, ya que el lenguaje no incluye un operador de sobreescritura. Una vez que se han especificado todos los atributos de una figura, estos no pueden ser alterados mediante operaciones adicionales.
+   - Si el usuario define un identificador que comience con mayuscula se informara un error.
 
 ---
 
@@ -425,8 +425,8 @@ Se utilizará la palabra reservada "SET" y los operadores de referencia y comple
 
 #### Entrada: 
 ```
-SET figura1 = R 10 20 30 _ "rojo"
-@figura1 :: 40
+SET figura1 = R 10 20 30 _ "rojo" .
+@figura1 :: 40 .
 ```
 
 #### Salida:
@@ -439,8 +439,8 @@ Se utilizará la palabra reservada "SET" y el operador de referencia.
 
 #### Entrada: 
 ```
-SET figura1 = R 10 20 30 40 "rojo"
-@figura1
+SET figura1 = R 10 20 30 40 "rojo" .
+@figura1 .
 ```
 
 #### Salida:
@@ -453,8 +453,8 @@ Se utilizará la palabra reservada "SET" y el operador de referencia.
 
 #### Entrada: 
 ```
-SET figura1 = R 10 20 30 _ "rojo"
-@figura1
+SET figura1 = R 10 20 30 _ "rojo" .
+@figura1 .
 ```
 
 #### Salida: "No es posible dibujar la figura dado que no tiene los atributos completos"
@@ -464,8 +464,8 @@ Se utilizará la palabra reservada "SET" y el operador de referencia y completad
 
 #### Entrada: 
 ```
-SET figura1 = R 10 20 30 _ _
-@figura1 :: "rojo" 40
+SET figura1 = R 10 20 30 _ _ .
+@figura1 :: "rojo" 40 .
 ```
 
 #### Salida: "No es posible dibujar la figura dado que se completo la figura con un orden no válido"
@@ -475,8 +475,8 @@ Se utilizará la palabra reservada "SET" y el operador de referencia y completad
 
 #### Entrada: 
 ```
-SET figura1 = R 10 20 30 40 "rojo"
-@figura1 :: R 10 20 30 40 "verde"
+SET figura1 = R 10 20 30 40 "rojo" .
+@figura1 :: R 10 20 30 40 "verde" .
 ```
 
 #### Salida: "No es posible dibujar la figura dado que no existe el concepto de sobreescritura en nuestro lenguaje (por el momento)"

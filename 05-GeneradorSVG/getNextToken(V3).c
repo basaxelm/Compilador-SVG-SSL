@@ -103,6 +103,13 @@ token getNextToken(){
             strcpy(token.lexema, "ERROR: comilla de cierre no encontrada");
         }
     }
+
+
+
+
+
+
+    //ver que hacer recibe un comentario???
     //Analisis comentarios #(por linea) y ##(varias lineas)
     else if (c == '#') { // Posible comentario
         char next = getchar(); // Leo el siguiente caracter
@@ -137,6 +144,11 @@ token getNextToken(){
             token.tipo = TOKEN_COMENTARIO;
         }
     }
+
+
+
+
+
     //Analisis de base
     else if(c=='='){
         token.tipo=TOKEN_ASIGNACION_FIGURA;
