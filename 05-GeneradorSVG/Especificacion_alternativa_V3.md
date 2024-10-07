@@ -16,7 +16,7 @@ Debe manejar errores de manera robusta, informando al usuario cuando se ingresan
 Para mejorar la robustez, se han definido mecanismos de verificación de sintaxis que alertan sobre entradas inválidas, al mismo tiempo que se ignoran errores menores, como espacios en blanco adicionales. El lenguaje informa al usuario de manera clara sobre cualquier error importante, permitiendo que este pueda corregirlo sin problemas.
 
 - Comentarios
-Los comentarios se inician con `#` y se extienden hasta el final de la línea. Para comentarios de multiples lineas se indican con `##` tanto al incio como al final.
+Los comentarios se inician con `#` y se extienden hasta el final de la línea. Para comentarios de multiples lineas se indican con `##` tanto al inicio como al final.
 
 ---
 
@@ -99,7 +99,6 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 ---
 
 # Especificación del nivel Sintáctico mediante BNF
-> NOTA: NO SE SI LOS LEXEMAS COMO "R", "SET" TIENEN Q ESTAR EN NO-TERMINALES, VER DESPUES
 ```C
 <programa> ::= <figura> | <definicion_figura> | <referencia_y_completado>
 <definicion_figura> ::= "SET" <identificador> "=" <figura_molde> 
@@ -138,7 +137,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 <radioX> ::= <digito>
 <radioY> ::= <digito>
 <grosor> ::= <digito>
-<fuente> ::= <digito>
+<fuente> ::= "clasica" | "moderna" | "ancha" | "cursiva" | "artistica"
 <color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco" | ε
 <contenido> ::= <simbolo> | <contenido> <simbolo>
 <simbolo> ::= "a" | "b" | "c" | ... | "z" | "A" | "B" | "C" | ... | "Z" |  "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "_" | ...
@@ -273,10 +272,10 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     <figura_molde> ::= <rectangulo_molde> | <circulo_molde> | <elipse_molde> | <linea_molde> | <texto_molde>
    ```
    Especificación del comportamiento:
-   - Completar
+   - Esta regla permite definir el molde de una de las figuras bajo un nombre especifico
 
    Restricciones Semánticas:
-   - Completar
+   - Este constructo solo puede ser usado en el contexto de la definición de una figura.
 
 10. Estructura Rectangulo Molde
     
@@ -285,10 +284,11 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     <rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> "."
    ```
    Especificación del comportamiento:
-   - Completar
+   - Se permite definir así un rectángulo con las mismas caracteristicas previamente definidas. 
+   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
 
    Restricciones Semánticas:
-   - Completar
+   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
 
 11. Estructura Circulo Molde
    
@@ -297,10 +297,11 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     <circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> "."
    ```
    Especificación del comportamiento:
-   - Completar
+   - Se permite definir así un círculo con las mismas caracteristicas previamente definidas. 
+   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
 
    Restricciones Semánticas:
-   - Completar
+   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
 
 12. Estructura Elipse Molde
    
@@ -309,10 +310,11 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     <elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> "."
    ```
    Especificación del comportamiento:
-   - Completar
+   - Se permite definir así un elipse con las mismas caracteristicas previamente definidas. 
+   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
 
    Restricciones Semánticas:
-   - Completar
+   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
 
 13. Estructura Linea Molde
    
@@ -321,10 +323,11 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     <linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> "."
    ```
    Especificación del comportamiento:
-   - Completar
+   - Se permite definir así una linea con las mismas caracteristicas previamente definidas. 
+   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
 
    Restricciones Semánticas:
-   - Completar
+   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
 
 14. Estructura Texto Molde
    
@@ -333,10 +336,11 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     <texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> "."
    ```
    Especificación del comportamiento:
-   - Completar
+   - Se permite definir así un texto con las mismas caracteristicas previamente definidas. 
+   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
 
    Restricciones Semánticas:
-   - Completar
+   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
 
 15. Estructura Referencia y Completado
    
