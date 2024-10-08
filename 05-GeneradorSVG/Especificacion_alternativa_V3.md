@@ -154,13 +154,13 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    
    Constructo sintactico:
    ```
-    <programa> ::= <figura> | <definicion_figura> | <referencia_y_completado> "."
+    <programa> ::= <figura> "."| <definicion_figura> "."| <referencia> "."| <completado> "."
    ```
    Especificación del comportamiento:
     - El constructo actúa como el punto de entrada del intérprete o compilador. Se puede elegir entre tres posibles estructuras (una figura, una definición de figura, o una referencia y completado de una figura) y se ejecuta la lógica asociada a esa opción.
   
     Restricciones Semánticas:
-    - Un programa debe consistir en una figura válida, una definición de figura, o una referencia y completado.
+    - Un programa debe consistir en una figura válida, una definición de figura, una referencia o completado.
     - Todas las estructuras deben finalizar con el operador "." .
     - Si no se cumple ninguna de esas tres opciones, el programa no es semánticamente válido.
 
@@ -368,11 +368,11 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     - No es posible cambiar el orden de los atributos.
     - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
 
-15. Estructura Referencia y Completado
+15. Estructura Completado
    
    Constructo sintactico:
    ```
-    <referencia_y_completado> ::= "@" <identificador> "::" <atributo_faltante>*
+    <completado> ::= "@" <identificador> "::" <atributo_faltante>+
    ```
    Especificación del comportamiento:
    - Permite usar y completar figuras previamente definidas mediante SET. Si una figura tenía partes faltantes, aquí se le completan los valores necesarios.
@@ -381,6 +381,21 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    Restricciones Semánticas:
    - El identificador referenciado debe haber sido previamente definido con SET
    - Los atributos faltantes que se completen deben estar dentro de los tipos válidos de atributos (coordenadas, colores, radios, etc.). Y deben ingresarse en orden de acuerdo al orden de atributos que se omitieron en la definición de la figura reutilizable.
+   - El lenguaje no permite la sobreescritura de atributos en figuras ya definidas completamente. Si se intenta utilizar el operador '::' para modificar los atributos de una figura existente, esta acción no será posible, ya que el lenguaje no incluye un operador de sobreescritura. Una vez que se han especificado todos los atributos de una figura, estos no pueden ser alterados mediante operaciones adicionales.
+   - Si el usuario define un identificador que comience con mayuscula se informara un error.
+
+16. Estructura Referencia
+    
+    Constructo sintactico:
+   ```
+    <referencia> ::= "@" <identificador>
+   ```
+   Especificación del comportamiento:
+   - Permite referenciar figuras previamente definidas mediante SET. Este constructo se utiliza para crear una referencia a una figura específica que ha sido creada antes con el constructo "completado" y la totalidad de atributos cargados.
+
+   Restricciones Semánticas:
+   - El identificador referenciado debe haber sido previamente definido con SET
+   - Este constructo solo es valido para el caso en el que la estructura molde correspondiente no presente atributos faltantes.
    - El lenguaje no permite la sobreescritura de atributos en figuras ya definidas completamente. Si se intenta utilizar el operador '::' para modificar los atributos de una figura existente, esta acción no será posible, ya que el lenguaje no incluye un operador de sobreescritura. Una vez que se han especificado todos los atributos de una figura, estos no pueden ser alterados mediante operaciones adicionales.
    - Si el usuario define un identificador que comience con mayuscula se informara un error.
 
