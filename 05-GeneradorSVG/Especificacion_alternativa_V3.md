@@ -100,25 +100,26 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 
 # Especificación del nivel Sintáctico mediante BNF
 ```C
-<programa> ::= <figura> | <definicion_figura> | <referencia_y_completado> "."
+<programa> ::= <figura> "."| <definicion_figura> "."| <referencia> "."| <completado> "."
 <definicion_figura> ::= "SET" <identificador> "=" <figura_molde> 
 <identificador> ::= <letra> | <identificador> <letra> | <identificador> <dígito>
 <letra> ::= "a" | "b" | "c" | ... | "z" | "_"
 <dígito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
-<referencia_y_completado> ::= "@" <identificador> "::" <atributo_faltante>*
+<referencia> ::= "@" <identificador>
+<completado> ::= "@" <identificador> "::" <atributo_faltante>+
 
 <figura> ::= <rectangulo> | <circulo> | <elipse> | <linea> | <texto> 
-<rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> "."
-<circulo> ::= "C" <coordenada> <coordenada> <radio> <color> "."
-<elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> "."
-<linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> "."
-<texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> "."
+<rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> 
+<circulo> ::= "C" <coordenada> <coordenada> <radio> <color> 
+<elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> 
+<linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> 
+<texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> 
 <figura_molde> ::= <rectangulo_molde> | <circulo_molde> | <elipse_molde> | <linea_molde> | <texto_molde>
-<rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> "."
-<circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> "."
-<elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> "."
-<linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> "."
-<texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> "."
+<rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> 
+<circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> 
+<elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> 
+<linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> 
+<texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> 
 <atributo_faltante> ::= <coordenada>|<ancho>|<alto>|<radio>|<radioX>|<radioY>|<grosor>|<fuente>|<color>|<contenido>
 <coordenada_o_faltante> ::= "_" | <coordenada>
 <ancho_o_faltante> ::= "_" | <ancho>
