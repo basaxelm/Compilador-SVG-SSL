@@ -100,7 +100,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 
 # Especificación del nivel Sintáctico mediante BNF
 ```C
-<programa> ::= <figura> | <definicion_figura> | <referencia_y_completado>
+<programa> ::= <figura> | <definicion_figura> | <referencia_y_completado> "."
 <definicion_figura> ::= "SET" <identificador> "=" <figura_molde> 
 <identificador> ::= <letra> | <identificador> <letra> | <identificador> <dígito>
 <letra> ::= "a" | "b" | "c" | ... | "z" | "_"
@@ -137,7 +137,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 <radioX> ::= <digito>
 <radioY> ::= <digito>
 <grosor> ::= <digito>
-<fuente> ::= "clasica" | "moderna" | "ancha" | "cursiva" | "artistica"
+<fuente> ::= "clasica" | "moderna" | "ancha" | "cursiva" | "artistica" | ε
 <color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco" | ε
 <contenido> ::= <simbolo> | <contenido> <simbolo>
 <simbolo> ::= "a" | "b" | "c" | ... | "z" | "A" | "B" | "C" | ... | "Z" |  "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "_" | ...
@@ -153,13 +153,14 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    
    Constructo sintactico:
    ```
-    <programa> ::= <figura> | <definicion_figura> | <referencia_y_completado>
+    <programa> ::= <figura> | <definicion_figura> | <referencia_y_completado> "."
    ```
    Especificación del comportamiento:
-   - El constructo actúa como el punto de entrada del intérprete o compilador. Dependiendo de la elección, se dibujaa una de las tres posibles estructuras (una figura, una definición de figura, o una referencia y completado de una figura) y se ejecuta la lógica asociada a esa opción.
+    - El constructo actúa como el punto de entrada del intérprete o compilador. Se puede elegir entre tres posibles estructuras (una figura, una definición de figura, o una referencia y completado de una figura) y se ejecuta la lógica asociada a esa opción.
   
     Restricciones Semánticas:
     - Un programa debe consistir en una figura válida, una definición de figura, o una referencia y completado.
+    - Todas las estructuras deben finalizar con el operador "." .
     - Si no se cumple ninguna de esas tres opciones, el programa no es semánticamente válido.
 
 2. Estructura Figura
@@ -180,16 +181,16 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    
    Constructo sintactico:
     ```
-    <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> "."
+    <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> 
     ```
     Especificación del Comportamiento:
     - Se dibuja un rectángulo de acuerdo con las coordenadas de inicio, con el ancho, alto y color especificados.
-    - En caso de no especificarse un color, se aplicará el color por defecto "negro"
+    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
     Restricciones Semánticas:
-    - No es posible invertir los atributos en el orden que uno quisiera
-    - No es posible ingresar coordenadas, tamaños o cualquier otra cosa con valores negativos o decimales.
-    - Es importante que esten completos todos los atributos, no es posible usar el operador "_" acá
+    - No es posible cambiar el orden de los atributos.
+    - El valor de los atributos coordenada, ancho y alto debe ser un número entero positivo.
+    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
     - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error.
     - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
     - De ingresarse otro color que no es válido, se informará que el color ingresado no es correcto.
@@ -198,58 +199,72 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    
    Constructo sintactico:
    ```
-    <circulo> ::= "C" <coordenada> <coordenada> <radio> <color> "."
+    <circulo> ::= "C" <coordenada> <coordenada> <radio> <color> 
    ```
-   Especificación del comportamiento:
-   - Dibuja un círculo con las coordenadas dadas como centro, el radio especificado, y el color elegido.
+    Especificación del comportamiento:
+    - Dibuja un círculo con las coordenadas dadas como centro del círculo, el radio especificado, y el color elegido.
+    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
-   Restricciones Semánticas:
-   - Las coordenadas deben ser válidas y especificar el centro del círculo.
-   - El radio debe ser un valor positivo.
-   - El color debe ser uno de los colores válidos
+    Restricciones Semánticas:
+    - No es posible cambiar el orden de los atributos.
+    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
+    - El valor de los atributos coordenada y radio debe ser un número entero positivo.
+    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
+    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error. 
 
 5. Estructura Elipse
    
    Constructo sintactico:
    ```
-    <elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> "."
+    <elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> 
    ```
-   Especificación del comportamiento:
-   - Dibuja una elipse con los radios especificados (radioX y radioY) a partir de un centro dado por las coordenadas.
+    Especificación del comportamiento:
+    - Dibuja una elipse con los radios especificados (radioX y radioY) a partir de un centro dado por las coordenadas.
+    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
-   Restricciones Semánticas:
-   - Las coordenadas deben ser válidas y especificar el centro de la elipse.
-   - Los valores radioX y radioY deben ser números positivos.
-   - El color debe ser uno de los colores válidos
+    Restricciones Semánticas:
+    - No es posible cambiar el orden de los atributos.
+    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
+    - El valor de los atributos coordenada, radioX y radioY debe ser un número entero positivo.
+    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
+    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error. 
 
 6. Estructura Linea
    
    Constructo sintactico:
    ```
-    <linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> "."
+    <linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> 
    ```
    Especificación del comportamiento:
-   - Dibuja una línea desde el primer par de coordenadas hasta el segundo par, con el grosor y color especificados.
-   - Es posible que el usuario quiera dibujar una linea invisible, ingresando el grosor en 0.
+    - Dibuja una línea desde el primer par de coordenadas como inicio hasta el segundo par como final de la linea, con el grosor y color especificados.
+    - Es posible que el usuario quiera dibujar una linea invisible, ingresando el grosor en 0.
+    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
    Restricciones Semánticas:
-   - Las coordenadas deben ser válidas, especificando los puntos de inicio y fin de la línea.
-   - El grosor debe ser un valor positivo.
-   - El color debe ser uno de los colores válidos
+    - No es posible cambiar el orden de los atributos.
+    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
+    - El valor de los atributos coordenada y grosor debe ser un número entero positivo.
+    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
+    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error. 
 
 7. Estructura Texto
    
    Constructo sintactico:
    ```
-    <texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> "."
+    <texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> 
    ```
-   Especificación del comportamiento:
-   - Dibuja un texto en la posición especificada, con el color dado, y con el contenido proporcionado.
+    Especificación del comportamiento:
+    - Dibuja un texto en la posición especificada según las coordenadas, con el color dado, y con el contenido proporcionado.
+    - En caso de no especificarse una fuente, se aplicará la fuente por defecto "moderna"
+    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
-   Restricciones Semánticas:
-   - Las coordenadas deben ser válidas, especificando la posición donde se colocará el texto.
-   - El color debe ser uno de los colores válidos.
-   - El contenido del texto debe estar entre comillas y puede incluir letras, dígitos y algunos signos de puntuación.
+    Restricciones Semánticas:
+    - No es posible cambiar el orden de los atributos.
+    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
+    - El valor del atributo coordenada debe ser un número entero positivo.
+    - La fuente debe ser una de las fuentes válidas: clasica, moderna, ancha, cursiva o artistica.
+    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
+    - El contenido del texto debe estar entre comillas doble ("") y puede incluir letras, dígitos y algunos signos de puntuación.
 
 8. Estructura Definición Figura
    
@@ -272,75 +287,86 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
     <figura_molde> ::= <rectangulo_molde> | <circulo_molde> | <elipse_molde> | <linea_molde> | <texto_molde>
    ```
    Especificación del comportamiento:
-   - Esta regla permite definir el molde de una de las figuras bajo un nombre especifico
+    - Esta regla permite definir una de las figuras válidas bajo un nombre especifico.
+    - La figura a definir no será dibujada en principio hasta tanto sea inicializada a través de su referencia. 
 
    Restricciones Semánticas:
-   - Este constructo solo puede ser usado en el contexto de la definición de una figura.
+    - Este constructo solo puede ser usado en el contexto de la definición de una figura.
 
 10. Estructura Rectangulo Molde
     
-   Constructo sintactico:
-   ```
-    <rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> "."
-   ```
-   Especificación del comportamiento:
-   - Se permite definir así un rectángulo con las mismas caracteristicas previamente definidas. 
-   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
+    Constructo sintactico:
+    ```
+     <rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> 
+    ```  
+    Especificación del comportamiento:
+    - Se permite definir así un rectángulo con las mismas caracteristicas previamente definidas para esta figura. 
+    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
 
-   Restricciones Semánticas:
-   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
+    Restricciones Semánticas:
+    - El valor de cada uno de los atributos debe corresponder según lo especificado para un rectángulo.
+    - No es posible cambiar el orden de los atributos.
+    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
 
 11. Estructura Circulo Molde
    
-   Constructo sintactico:
-   ```
-    <circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> "."
-   ```
-   Especificación del comportamiento:
-   - Se permite definir así un círculo con las mismas caracteristicas previamente definidas. 
-   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
+    Constructo sintactico: 
+    ```
+     <circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> 
+    ```
+    Especificación del comportamiento:
+    - Se permite definir así un círculo con las mismas caracteristicas previamente definidas para esta figura. 
+    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
 
-   Restricciones Semánticas:
-   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
+    Restricciones Semánticas:
+    - El valor de cada uno de los atributos debe corresponder según lo especificado para un círculo.
+    - No es posible cambiar el orden de los atributos.
+    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
 
 12. Estructura Elipse Molde
    
-   Constructo sintactico:
-   ```
-    <elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> "."
-   ```
-   Especificación del comportamiento:
-   - Se permite definir así un elipse con las mismas caracteristicas previamente definidas. 
-   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
+    Constructo sintactico:
+    ```
+     <elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> 
+    ```
+    Especificación del comportamiento:
+    - Se permite definir así un elipse con las mismas caracteristicas previamente definidas para esta figura. 
+    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
 
-   Restricciones Semánticas:
-   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
+    Restricciones Semánticas:
+    - El valor de cada uno de los atributos debe corresponder según lo especificado para un elipse.
+    - No es posible cambiar el orden de los atributos.
+    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
 
 13. Estructura Linea Molde
    
-   Constructo sintactico:
-   ```
-    <linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> "."
-   ```
-   Especificación del comportamiento:
-   - Se permite definir así una linea con las mismas caracteristicas previamente definidas. 
-   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
+    Constructo sintactico:
+    ```
+     <linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> 
+    ```
+    Especificación del comportamiento:
+    - Se permite definir así una linea con las mismas caracteristicas previamente definidas para esta figura. 
+    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
 
-   Restricciones Semánticas:
-   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
+    Restricciones Semánticas:
+    - El valor de cada uno de los atributos debe corresponder según lo especificado para una linea.
+    - No es posible cambiar el orden de los atributos.
+    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
 
 14. Estructura Texto Molde
    
-   Constructo sintactico:
-   ```
-    <texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> "."
-   ```
-   Especificación del comportamiento:
-   - Se permite definir así un texto con las mismas caracteristicas previamente definidas. 
-   - Es opcional inicializar un atributo con un valor: para ello se puede usar el símbolo "_" indicando así que será completado cuando sea referenciado posteriormente.
+    Constructo sintactico:
+    ```
+     <texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> 
+    ```
+    Especificación del comportamiento:
+    - Se permite definir así un texto con las mismas caracteristicas previamente definidas para esta figura. 
+    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
 
-   Restricciones Semánticas:
-   - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el símbolo "_".
+    Restricciones Semánticas:
+    - El valor de cada uno de los atributos debe corresponder según lo especificado para un texto.
+    - No es posible cambiar el orden de los atributos.
+    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
 
 15. Estructura Referencia y Completado
    
@@ -399,14 +425,36 @@ El formato para crear una línea es ```L x1 y1 x2 y2 color grosor .```.
 <line x1="10" y1="10" x2="100" y2="100" stroke="black" stroke-width="2" />
 ```
 
-### 5. Uso de Valores por Defecto
-Si no se especifica un color, el sistema asigna el color negro por defecto.
+### 5. Crear un texto
+El formato para crear un texto es ```T x y fuente color contenido .```.
 
-#### Entrada: ```R 20 30 80 40 .```
-#### Salida:
+#### Entrada: ```T 50 50 clasica verde "hola mundo" .```
+#### Salida: 
 ```xml
-<rect x="20" y="30" width="80" height="40" fill="black" />
+<text x="50" y="50" font-family="serif" color="green" > hola mundo 
+</text>
 ```
+
+### 5. Uso de Valores por Defecto
+
+#### 5.1 Color por defecto
+  Si no se especifica un color, el sistema asigna el color negro por defecto.
+
+  #### Entrada: ```R 20 30 80 40 .```
+  #### Salida:
+  ```xml
+  <rect x="20" y="30" width="80" height="40" fill="black" />
+  ```
+#### 5.2 Fuente por defecto
+  Al utilizar texto, si no se especifica una fuente, el sistema asigna la fuente moderna por defecto.
+
+  #### Entrada: ```T 50 50 verde "hola mundo" .```
+  #### Salida:
+  ```xml
+  <text x="50" y="50" font-family="sans-serif" color="green" > 
+  hola mundo 
+  </text>
+  ```
 
 ### 6. Manejo de Errores
 Si el número de parámetros es incorrecto o si los valores no son válidos, se mostrará un mensaje de error.
