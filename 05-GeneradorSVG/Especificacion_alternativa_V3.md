@@ -113,13 +113,13 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 <circulo> ::= "C" <coordenada> <coordenada> <radio> <color> 
 <elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> 
 <linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> 
-<texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> 
+<texto> ::= "T" <coordenada> <coordenada> <tamaño> <color> <contenido> 
 <figura_molde> ::= <rectangulo_molde> | <circulo_molde> | <elipse_molde> | <linea_molde> | <texto_molde>
 <rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> 
 <circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> 
 <elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> 
 <linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> 
-<texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> 
+<texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <tamaño_o_faltante> <color_o_faltante> <contenido_o_faltante> 
 <atributo_faltante> ::= <coordenada>|<ancho>|<alto>|<radio>|<radioX>|<radioY>|<grosor>|<fuente>|<color>|<contenido>
 <coordenada_o_faltante> ::= "_" | <coordenada>
 <ancho_o_faltante> ::= "_" | <ancho>
@@ -128,7 +128,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 <radioX_o_faltante> ::= "_" | <radiox>
 <radioY_o_faltante> ::= "_" | <radioy>
 <grosor_o_faltante> ::= "_" | <grosor>
-<fuente_o_faltante> ::= "_" | <fuente>
+<tamaño_o_faltante> ::= "_" | <tamaño>
 <color_o_faltante> ::= "_" | <color>
 <contenido_o_faltante> ::= "_" | <contenido>
 <coordenada> ::= <digito>
@@ -138,7 +138,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 <radioX> ::= <digito>
 <radioY> ::= <digito>
 <grosor> ::= <digito>
-<fuente> ::= "clasica" | "moderna" | "ancha" | "cursiva" | "artistica" | ε
+<tamaño> ::= <digito> | ε
 <color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco" | ε
 <contenido> ::= <simbolo> | <contenido> <simbolo>
 <simbolo> ::= "a" | "b" | "c" | ... | "z" | "A" | "B" | "C" | ... | "Z" |  "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "_" | ...
@@ -252,18 +252,17 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    
    Constructo sintactico:
    ```
-    <texto> ::= "T" <coordenada> <coordenada> <fuente> <color> <contenido> 
+    <texto> ::= "T" <coordenada> <coordenada> <tamaño> <color> <contenido> 
    ```
     Especificación del comportamiento:
-    - Dibuja un texto en la posición especificada según las coordenadas, con el color dado, y con el contenido proporcionado.
-    - En caso de no especificarse una fuente, se aplicará la fuente por defecto "moderna"
+    - Dibuja un texto en la posición especificada según las coordenadas, un tamaño de letra, un color dado, y con el contenido proporcionado.
+    - En caso de no especificarse un tamaño, se aplicará el tamaño por defecto "20".
     - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
     Restricciones Semánticas:
     - No es posible cambiar el orden de los atributos.
     - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
-    - El valor del atributo coordenada debe ser un número entero positivo.
-    - La fuente debe ser una de las fuentes válidas: clasica, moderna, ancha, cursiva o artistica.
+    - El valor de los atributos coordenada y tamaño debe ser un número entero positivo.
     - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
     - El contenido del texto debe estar entre comillas doble ("") y puede incluir letras, dígitos y algunos signos de puntuación.
 
@@ -358,7 +357,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
    
     Constructo sintactico:
     ```
-     <texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <fuente_o_faltante> <color_o_faltante> <contenido_o_faltante> 
+     <texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <tamaño_o_faltante> <color_o_faltante> <contenido_o_faltante> 
     ```
     Especificación del comportamiento:
     - Se permite definir así un texto con las mismas caracteristicas previamente definidas para esta figura. 
@@ -427,12 +426,13 @@ El formato para crear una línea es ```L x1 y1 x2 y2 color grosor .```.
 ```
 
 ### 5. Crear un texto
-El formato para crear un texto es ```T x y fuente color contenido .```.
+El formato para crear un texto es ```T x y tamaño color contenido .```.
 
-#### Entrada: ```T 50 50 clasica verde "hola mundo" .```
+#### Entrada: ```T 50 50 30 verde "hola mundo" .```
 #### Salida: 
 ```xml
-<text x="50" y="50" font-family="serif" color="green" > hola mundo 
+<text x="50" y="50" font-size="30" color="green" > 
+hola mundo 
 </text>
 ```
 
@@ -446,13 +446,14 @@ El formato para crear un texto es ```T x y fuente color contenido .```.
   ```xml
   <rect x="20" y="30" width="80" height="40" fill="black" />
   ```
-#### 5.2 Fuente por defecto
-  Al utilizar texto, si no se especifica una fuente, el sistema asigna la fuente moderna por defecto.
+
+#### 5.2 Tamaño por defecto
+  Al utilizar texto, si no se especifica un tamaño, el sistema asigna el tamaño 20 por defecto.
 
   #### Entrada: ```T 50 50 verde "hola mundo" .```
   #### Salida:
   ```xml
-  <text x="50" y="50" font-family="sans-serif" color="green" > 
+  <text x="50" y="50" font-size="20" color="green" > 
   hola mundo 
   </text>
   ```
