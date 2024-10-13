@@ -1,5 +1,9 @@
-# Visión del Lenguaje:
-El lenguaje diseñado esta enfocado en ser eficiente en terminos de compilacion, por el lado del usuario que desee describir figuras geométricas de manera sencilla, se espera que el mismo tenga conocimiento sobre el funcionamiento del mismo, por lo cual es recomendable leer la presente especificacion. A continuación, se detallan los aspectos clave de esta visión:
+# SVGRÁFICA
+
+## Visión del Lenguaje:
+Este lenguaje ha sido diseñado como una versión reducida de SVG, con el objetivo de proporcionar una herramienta accesible y fácil de aprender para crear gráficos vectoriales. Aunque SVG en su totalidad ofrece una gran variedad de atributos y funcionalidades avanzadas, hemos optado por simplificar el conjunto de características, limitando los atributos disponibles a aquellos más esenciales y comunes.
+
+Si bien esta simplificación implica una pérdida de expresividad y funcionalidad en comparación con el estándar completo de SVG, creemos que dicha reducción es beneficiosa para los usuarios que no requieren la complejidad total del formato original. Al reducir el número de atributos y opciones, se logra un lenguaje más fácil de aprender y usar, lo que permite a los usuarios centrarse en la creación de gráficos sin la sobrecarga de características innecesarias. Siendo util como una herramienta introductoria, ofreciendo una visión rápida y clara de lo que se puede lograr con SVG, sin la complejidad asociada con el formato completo. A continuación, se detallan los aspectos clave de esta visión:
 
 - Nivel de complejidad de Uso:
 El lenguaje debe ser fácil de aprender y entender. Cualquier usuario con conocimientos básicos de geometría y colores debe poder utilizarlo sin complicaciones.
@@ -8,7 +12,6 @@ La sintaxis debe ser clara y concisa. Por ejemplo, el uso de palabras clave como
 - Modularidad:
 Si bien el lenguaje inicialmente soportará formas básicas como rectángulos, círculos, elipses y líneas, debe ser lo suficientemente modular para que en el futuro se puedan agregar más figuras y atributos, como polígonos.
 El diseño modular del lenguaje permitirá que nuevos tipos de figuras y propiedades se añadan con un mínimo esfuerzo, manteniendo la estructura original.
-Además, el lenguaje permite la reutilización de figuras mediante el uso de referencias y bases. Las bases permiten definir figuras incompletas que pueden ser reutilizadas posteriormente con valores faltantes, promoviendo la economía de código y la reutilización efectiva.
 
 - Claridad y Robustez:
 El lenguaje debe tener un comportamiento predecible. Los usuarios deben saber exactamente qué esperar de cada comando que ingresen.
@@ -16,23 +19,27 @@ Debe manejar errores de manera robusta, informando al usuario cuando se ingresan
 Para mejorar la robustez, se han definido mecanismos de verificación de sintaxis que alertan sobre entradas inválidas, al mismo tiempo que se ignoran errores menores, como espacios en blanco adicionales. El lenguaje informa al usuario de manera clara sobre cualquier error importante, permitiendo que este pueda corregirlo sin problemas.
 
 - Comentarios
-Los comentarios se inician con `#` y se extienden hasta el final de la línea. Para comentarios de multiples lineas se indican con `##` tanto al inicio como al final.
+El lenguaje soporta comentarios, que permiten a los usuarios agregar notas o explicaciones en el código sin afectar la ejecución. Existen comentarios de una sola linea (se inician con `#`), útil para anotaciones breves o aclaraciones puntuales, y comentarios de multiples lineas (se inician y finalizan con `##`), permitiendo escribir comentarios más extensos o descripciones detalladas.
+
+- Simplicidad: 
+Este lenguaje ha sido desarrollado como una versión simplificada y accesible del estándar SVG, permitiendo a los usuarios crear gráficos vectoriales con una sintaxis clara y directa. Esta reducción permite un aprendizaje más rápido y una experiencia de uso más directa, evitando la sobrecarga de información innecesaria.
+En resumen, el lenguaje prioriza la usabilidad y simplicidad, manteniendo un enfoque minimalista que lo hace ideal para quienes desean crear gráficos básicos sin lidiar con la complejidad completa de SVG.
 
 ---
 
-# Programas Ejemplos:
-## Ejemplo mínimo:
-#### Entrada: ```R 10 20 100 50 rojo .```
+## Programas Ejemplos:
+### Ejemplo mínimo:
+##### Entrada: ```R 10 20 100 50 rojo .```
 
-#### Salida en SVG:
+##### Salida en SVG:
 ```xml
 <rect x="10" y="20" width="100" height="50" fill="red" />
 ```
 
-## Ejemplo que demuestre todas las características del lenguaje:
+### Ejemplo que demuestre todas las características del lenguaje:
 ![SVGrafica](https://imgur.com/fVXzzCC.png)
 
-# Especificación del nivel Léxico mediante Regex:
+## Especificación del nivel Léxico mediante Regex:
 El léxico del lenguaje define los tokens que se aceptarán en las entradas. Los tokens principales corresponden a figuras geométricas, coordenadas, tamaños y colores. A continuación se presentan los tokens utilizando expresiones regulares:
 
 1. FIGURA:
@@ -98,7 +105,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 
 ---
 
-# Especificación del nivel Sintáctico mediante BNF
+## Especificación del nivel Sintáctico mediante BNF
 ```C
 <programa> ::= <figura> "."| <definicion_figura> "."| <referencia> "."| <completado> "."
 <definicion_figura> ::= "SET" <identificador> "=" <figura_molde> 
@@ -148,7 +155,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 
 ---
 
-# Especificación del nivel semántico mediante LN:
+## Especificación del nivel semántico mediante LN:
 
 1. Constructo Programa
    
@@ -401,7 +408,7 @@ Los operadores en nuestro lenguaje incluyen '=' para asignar figuras a identific
 
 ---
 
-# Más ejemplos de uso
+## Más ejemplos de uso
 
 ### 1. Crear un Rectángulo
 Para crear un rectángulo, debes ingresar un comando en el formato `R x y ancho alto color .`.
