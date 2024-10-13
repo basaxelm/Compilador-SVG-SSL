@@ -48,7 +48,6 @@ El léxico del lenguaje define los tokens que se aceptarán en las entradas. Cad
   -  *color*
   -  *delimitador*
   -  *palabra-clave*
-  -  *operador*
  
 En conjunto, estos tokens forman la base del lenguaje, permitiendo una construcción clara y estructurada de instrucciones para generar gráficos SVG de manera intuitiva. A continuación se presentan los tokens utilizando expresiones regulares:
 
