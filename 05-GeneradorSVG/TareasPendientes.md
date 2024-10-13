@@ -1,19 +1,26 @@
 ## Lista de tareas para la Especificación
-- Nombre del lenguaje: Definir el nombre de la notación o lenguaje que estamos. Yo propusé "SVGrafica", pero todavía no está decidido.    (HECHO: SVGrafica)
+- ~~Nombre del lenguaje: Definir el nombre de la notación o lenguaje que estamos. Yo propusé "SVGrafica", pero todavía no está decidido.~~    
+  (HECHO: SVGrafica)
 - Diferenciación semántica y sintáctica: Revisar que las restricciones semánticas no se mezclen con las reglas sintácticas. Cada una debe estar claramente separada.
 - Etiqueta ```<svg>```: Verificar si es necesario que todos los elementos SVG estén contenidos dentro de una etiqueta principal ```<svg>```. Si es así, modificar los ejemplos para incluir esta etiqueta.
-- Atributos de las figuras SVG: Decidir si es necesario especificar explícitamente en la semántica los atributos que hemos seleccionado para cada figura y aclarar que no implementamos ni usamos todos los atributos disponibles en SVG. Definir si debemos justificar por qué nuestro lenguaje utiliza solo ciertos atributos o si basta con lo indicado en la BNF para que esto quede claro.     (HECHO: Simplicidad en vision)
+- ~~Atributos de las figuras SVG: Decidir si es necesario especificar explícitamente en la semántica los atributos que hemos seleccionado para cada figura y aclarar que no implementamos ni usamos todos los atributos disponibles en SVG. Definir si debemos justificar por qué nuestro lenguaje utiliza solo ciertos atributos o si basta con lo indicado en la BNF para que esto quede claro.~~     
+  (HECHO: Simplicidad en vision)
 - Ejemplo completo: Crear un ejemplo que abarque todas las capacidades del lenguaje. Este ejemplo debe incluir una nota al pie o un comentario diciendo que se basó en un diseño de tarjeta postal de Smalltalk, con un enlace como referencia. El que yo hice, queda descartado porque no tiene todo lo que el lenguaje puede hacer.
 - Distinción entre KEYWORD y COLOR: Analizar si conviene mantener la distinción entre KEYWORD y el token COLOR. El profesor advirtió que podría generar complicaciones más adelante si no hacemos la distinción.
 - Clasificación de tokens: En la sección léxica, describir claramente los tipos de tokens, no solo enumerarlos. Añadir una introducción que explique cuales son los tipos de tokens que existen.
+  (HECHO: Revisar y tachar tarea si convence)
 - Token LITERAL_TEXTO: Verificar que el token para el contenido de un <text> se llame LITERAL_TEXTO y que su expresión regular sea '[^']*'.
-- Axioma en BNF: Cambiar el nombre del axioma principal en la BNF de <programa> a <unidad-de-traduccion>, como prefiere el profesor.
+  (HECHO: Ver correccion y tachar si esta ok)
+- ~~Axioma en BNF: Cambiar el nombre del axioma principal en la BNF de <programa> a <unidad-de-traduccion>, como prefiere el profesor.~~
+  (HECHO: Modificar en la parte semantica)
 - Atributos de relleno: Revisar si es posible que una figura tenga múltiples atributos de relleno (como rojo y luego azul). Como recomendación del profesor si es que se permite, el último ingresado debe ser el que predomine.
+  (NOTA: por como definimos la sintaxis no estaria permitido, deberia saltar un error desde el parser supongo, esto lo planteo el profesor por que el grupo que expuso definio en el BNF que podia recibir varios atributos sin verificar si se repetian o no, en nuestro caso no veo necesario agregar esto.)
 - Semántica general y específica: Quizas para no repetir texto revisar por cada constructo si es que puede tener una semántica general, seguida por restricciones de comportamiento más específicas.
 - Estructura clara de la especificación: La especificación debe estar bien organizada. El título y subtítulos deben dejar en claro de qué trata el documento.
 - Coordenadas fuera del lienzo: Añadir una restricción semántica que asegure que las coordenadas de las figuras estén dentro del lienzo. Esta regla debe estar en positivo, es decir: "Las coordenadas deben estar dentro de los límites del lienzo."
 - Formato positivo de restricciones: Reformular las restricciones semánticas para que estén en positivo. Evitar frases como "Cuando... devolverá un error" y reemplazarlas con declaraciones afirmativas.
 - Atributos del lienzo: Decidir si los atributos del lienzo pueden modificarse o si estarán predefinidos (hardcodeados). Esto debe quedar claro en la especificación.
+  (Nota: agregue la opcion del lienzo en la parte svgrafica, revisar si convence, en principio solo recibiria las dimensiones. Si esta ok tachar esta tarea)
 
 ---
 
