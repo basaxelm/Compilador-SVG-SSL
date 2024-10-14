@@ -33,11 +33,14 @@ En resumen, el lenguaje prioriza la usabilidad y simplicidad, manteniendo un enf
 
 ##### Salida en SVG:
 ```xml
-<rect x="10" y="20" width="100" height="50" fill="red" />
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="20" width="100" height="50" fill="red" />
+</svg>
 ```
 
 ### Ejemplo que demuestre todas las características del lenguaje:
 ![SVGrafica](https://imgur.com/fVXzzCC.png)
+> *Basado en un diseño de tarjeta postal de Smalltalk*
 
 ## Especificación del nivel Léxico mediante Regex:
 El léxico del lenguaje define los tokens que se aceptarán en las entradas. Cada uno de estos elementos, conocidos como tokens, es esencial para la interpretación y ejecución de instrucciones dentro del lenguaje. A continuación, se describen los tipos de tokens que se utilizarán:
@@ -104,13 +107,25 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT'
     ```regex
     (VIEWPORT)
     ```
-
-
+7. COMENTARIOS
+El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en la fase de análisis léxico. Los comentarios pueden ser de una sola línea o de múltiples líneas:
+   - Comentarios de una sola línea: Comienzan con # y terminan al final de la línea:
+    
+        Regex para comentarios de una sola línea:
+        ```regex
+        \#.*
+        ```
+   - Comentarios de múltiples líneas: Comienzan con ## y terminan con ##.
+        
+        Regex para comentarios de múltiples líneas:
+        ```regex
+        \#\#(.|\n)*?\#\#
+        ```
 ---
 
 ## Especificación del nivel Sintáctico mediante BNF
 ```C
-<unidad-de-traduccion> ::= <lienzo> <figura>*
+<unidad-de-traduccion> ::= <lienzo> [opt] <figura>*
 
 <lienzo>  ::= "VIEWPORT" <ancho> <alto> "."
 <figura> ::= <rectangulo> "."| <circulo> "."| <elipse> "."| <linea> "."| <texto> "."
@@ -119,16 +134,17 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT'
 <circulo> ::= "C" <coordenada> <coordenada> <radio> <color> 
 <elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> 
 <linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> 
-<texto> ::= "T" <coordenada> <coordenada> <tamaño> <color> <contenido> 
+<texto> ::= "T" <coordenada> <coordenada> <tamaño> <color> "\""<contenido>"\"" 
 
-<coordenada> ::= <digito>
-<ancho> ::= <digito>
-<alto> ::= <digito>
-<radio> ::= <digito>
-<radioX> ::= <digito>
-<radioY> ::= <digito>
-<grosor> ::= <digito> | ε
-<tamaño> ::= <digito> | ε
+<coordenada> ::= <numero>
+<ancho> ::= <numero>
+<alto> ::= <numero>
+<radio> ::= <numero>
+<radioX> ::= <numero>
+<radioY> ::= <numero>
+<grosor> ::= <numero> | ε
+<tamaño> ::= <numero> | ε
+<numero> ::= <digito> | <digito> <numero>
 <dígito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
 <color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco" | ε
 <contenido> ::= <simbolo> | <contenido> <simbolo>
@@ -140,53 +156,62 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT'
 
 ## Especificación del nivel semántico mediante LN:
 
-1. Constructo Programa
+1. Constructo Unidad de traducción
    
    Constructo sintactico:
    ```
-    <programa> ::= <figura> "."| <definicion_figura> "."| <referencia> "."| <completado> "."
+    <unidad-de-traduccion> ::= <lienzo> [opt] <figura>*
    ```
    Especificación del comportamiento:
-    - El constructo actúa como el punto de entrada del intérprete o compilador. Se puede elegir entre tres posibles estructuras (una figura, una definición de figura, o una referencia y completado de una figura) y se ejecuta la lógica asociada a esa opción.
+    - El primer paso en la unidad de traducción es la inicialización del lienzo, lo que permite un contexto en el cual las figuras serán dibujadas.
+    - En ausencia de una declaración explícita, el sistema aplica dimensiones predeterminadas al lienzo, garantizando que siempre haya un área de dibujo.
+    - Después de la definición del lienzo, se puede procesar cualquier cantidad de figuras en secuencia. Cada figura será interpretada dentro del contexto del VIEWPORT definido anteriormente. El sistema acepta una secuencia vacía de figuras (es decir, solo el lienzo) sin errores.
+    - Cada figura dentro de la unidad de traducción se renderiza en el orden en que aparece, permitiendo superposición de elementos gráficos.
   
     Restricciones Semánticas:
-    - Un programa debe consistir en una figura válida, una definición de figura, una referencia o completado.
-    - Todas las estructuras deben finalizar con el operador "." .
-    - Si no se cumple ninguna de esas tres opciones, el programa no es semánticamente válido.
+    - Todas las figuras deben tener sus coordenadas dentro de los límites del lienzo especificado.
 
-2. Estructura Figura
+2. Constructo Lienzo
    
    Constructo sintactico:
    ```
-   <figura> ::= <rectangulo> | <circulo> | <elipse> | <linea> | <texto>
+    <lienzo>  ::= "VIEWPORT" <ancho> <alto> "."
    ```
    Especificación del comportamiento:
-   - Según la figura específica seleccionada, el comportamiento será dibujar la figura correspondiente con los atributos proporcionados
+    - Se define el área donde se podrán dibujar las figuras. Se debe crear un lienzo con las dimensiones indicadas en ```ancho``` y ```alto```.
+   
+   Restricciones Semánticas:
+    - Las dimensiones del lienzo deben ser apropiadas para el dispositivo o medio de visualización previsto.
+    - La unidad de traducción debe contener exactamente una definición de VIEWPORT
+
+3. Estructura Figura
+   
+   Constructo sintactico:
+   ```
+   <figura> ::= <rectangulo> "."| <circulo> "."| <elipse> "."| <linea> "."| <texto> "."
+   ```
+   Especificación del comportamiento:
+   - Este constructo representa las diferentes figuras que se pueden dibujar en el lienzo. Dependiendo del tipo de figura, se seleccionará el formato adecuado para las coordenadas, dimensiones, color y otros atributos puntuales para el tipo de figura.
     
    Restricciones Semánticas:
-   - La figura debe ser una de las formas válidas: un rectángulo, círculo, elipse, línea o texto.
-   - Cada figura tiene atributos obligatorios que deben estar bien definidos (como coordenadas, tamaños)
-   - Cada figura tiene un conjunto de atributos específicos en un orden determinado. Estos atributos no son intercambiables entre figuras, por lo que cada tipo de figura debe respetar el formato de atributos que le corresponde
+   - Solo figuras definidas correctamente pueden ser dibujadas. Esto incluye las especificaciones correctas de coordenadas, dimensiones y color, de acuerdo con el tipo de figura
   
-3. Estructura Rectangulo
+4. Estructura Rectangulo
    
    Constructo sintactico:
     ```
     <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> 
     ```
     Especificación del Comportamiento:
-    - Se dibuja un rectángulo de acuerdo con las coordenadas de inicio, con el ancho, alto y color especificados.
+    - La instrucción R dibuja un rectángulo con las coordenadas iniciales, ancho, alto y color especificado.
+    - Las coordenadas iniciales determinan la esquina superior izquierda del rectángulo.
     - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
     Restricciones Semánticas:
-    - No es posible cambiar el orden de los atributos.
-    - El valor de los atributos coordenada, ancho y alto debe ser un número entero positivo.
-    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
-    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error.
-    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
-    - De ingresarse otro color que no es válido, se informará que el color ingresado no es correcto.
+    - Las coordenadas del rectángulo junto con su ancho y alto deben asegurar que la figura no se extienda fuera de los límites del lienzo.
+    - Los atributos solo pueden ser agregados si no han sido completados previamente.
 
-4. Estructura Circulo
+5. Estructura Circulo
    
    Constructo sintactico:
    ```
@@ -197,13 +222,10 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT'
     - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
     Restricciones Semánticas:
-    - No es posible cambiar el orden de los atributos.
-    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
-    - El valor de los atributos coordenada y radio debe ser un número entero positivo.
-    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
-    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error. 
+    - Los atributos solo pueden ser agregados si no han sido completados previamente.
+    - El centro del círculo y su radio deben garantizar que toda la figura esté dentro de los límites del lienzo.
 
-5. Estructura Elipse
+6. Estructura Elipse
    
    Constructo sintactico:
    ```
@@ -214,13 +236,10 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT'
     - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
     Restricciones Semánticas:
-    - No es posible cambiar el orden de los atributos.
-    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
-    - El valor de los atributos coordenada, radioX y radioY debe ser un número entero positivo.
-    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
-    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error. 
+    - Los atributos solo pueden ser agregados si no han sido completados previamente.
+    - El centro de la elipse y sus radios deben garantizar que toda la figura esté dentro de los límites del lienzo.
 
-6. Estructura Linea
+7. Estructura Linea
    
    Constructo sintactico:
    ```
@@ -228,17 +247,13 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT'
    ```
    Especificación del comportamiento:
     - Dibuja una línea desde el primer par de coordenadas como inicio hasta el segundo par como final de la linea, con el grosor y color especificados.
-    - Es posible que el usuario quiera dibujar una linea invisible, ingresando el grosor en 0.
     - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
    Restricciones Semánticas:
-    - No es posible cambiar el orden de los atributos.
-    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
-    - El valor de los atributos coordenada y grosor debe ser un número entero positivo.
-    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
-    - No es posible seguir agregando más atributos, si es que ya han sido completados previamente, en cuyo caso arrojará un mensaje de error. 
+    - Las coordenadas de los puntos de inicio y fin deben garantizar que toda la línea esté dentro de los límites del lienzo.
+    - Los atributos solo pueden ser agregados si no han sido completados previamente.
 
-7. Estructura Texto
+8. Estructura Texto
    
    Constructo sintactico:
    ```
@@ -250,144 +265,8 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT'
     - En caso de no especificarse un color, se aplicará el color por defecto "negro".
 
     Restricciones Semánticas:
-    - No es posible cambiar el orden de los atributos.
-    - Es importante que esten completos todos los atributos: no está permitido el uso del operador "_".
-    - El valor de los atributos coordenada y tamaño debe ser un número entero positivo.
-    - El color debe ser uno de los colores válidos: rojo, verde, azul, amarillo, negro o blanco
-    - El contenido del texto debe estar entre comillas doble ("") y puede incluir letras, dígitos y algunos signos de puntuación.
-
-8. Estructura Definición Figura
-   
-   Constructo sintactico:
-   ```
-    <definicion_figura> ::= "SET" <identificador> "=" <figura> | "SET" <identificador> "=" <figura_molde>
-   ```
-   Especificación del comportamiento:
-   - Esta regla permite definir una figura o un molde de figura bajo un nombre específico, lo que permite reutilizar ese nombre más adelante en el programa.
-   - No se dibujará la figura porque es la definición de la misma
-
-   Restricciones Semánticas:
-   - El identificador que se utiliza con SET debe ser único en el contexto del programa, para evitar redefiniciones conflictivas.
-   - La figura o figura molde debe estar correctamente definida según las reglas sintácticas del lenguaje.
-
-9. Estructura Figura Molde
-    
-   Constructo sintactico:
-   ```
-    <figura_molde> ::= <rectangulo_molde> | <circulo_molde> | <elipse_molde> | <linea_molde> | <texto_molde>
-   ```
-   Especificación del comportamiento:
-    - Esta regla permite definir una de las figuras válidas bajo un nombre especifico.
-    - La figura a definir no será dibujada en principio hasta tanto sea inicializada a través de su referencia. 
-
-   Restricciones Semánticas:
-    - Este constructo solo puede ser usado en el contexto de la definición de una figura.
-
-10. Estructura Rectangulo Molde
-    
-    Constructo sintactico:
-    ```
-     <rectangulo_molde> ::= "R" <coordenada_o_faltante> <coordenada_o_faltante> <ancho_o_faltante> <alto_o_faltante> <color_o_faltante> 
-    ```  
-    Especificación del comportamiento:
-    - Se permite definir así un rectángulo con las mismas caracteristicas previamente definidas para esta figura. 
-    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
-
-    Restricciones Semánticas:
-    - El valor de cada uno de los atributos debe corresponder según lo especificado para un rectángulo.
-    - No es posible cambiar el orden de los atributos.
-    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
-
-11. Estructura Circulo Molde
-   
-    Constructo sintactico: 
-    ```
-     <circulo_molde> ::= "C" <coordenada_o_faltante> <coordenada_o_faltante> <radio_o_faltante> <color_o_faltante> 
-    ```
-    Especificación del comportamiento:
-    - Se permite definir así un círculo con las mismas caracteristicas previamente definidas para esta figura. 
-    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
-
-    Restricciones Semánticas:
-    - El valor de cada uno de los atributos debe corresponder según lo especificado para un círculo.
-    - No es posible cambiar el orden de los atributos.
-    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
-
-12. Estructura Elipse Molde
-   
-    Constructo sintactico:
-    ```
-     <elipse_molde> ::= "E" <coordenada_o_faltante> <coordenada_o_faltante> <radiox_o_faltante> <radioy_o_faltante> <color_o_faltante> 
-    ```
-    Especificación del comportamiento:
-    - Se permite definir así un elipse con las mismas caracteristicas previamente definidas para esta figura. 
-    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
-
-    Restricciones Semánticas:
-    - El valor de cada uno de los atributos debe corresponder según lo especificado para un elipse.
-    - No es posible cambiar el orden de los atributos.
-    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
-
-13. Estructura Linea Molde
-   
-    Constructo sintactico:
-    ```
-     <linea_molde> ::= "L" <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <coordenada_o_faltante> <grosor_o_faltante> <color_o_faltante> 
-    ```
-    Especificación del comportamiento:
-    - Se permite definir así una linea con las mismas caracteristicas previamente definidas para esta figura. 
-    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
-
-    Restricciones Semánticas:
-    - El valor de cada uno de los atributos debe corresponder según lo especificado para una linea.
-    - No es posible cambiar el orden de los atributos.
-    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
-
-14. Estructura Texto Molde
-   
-    Constructo sintactico:
-    ```
-     <texto_molde> ::= "T" <coordenada_o_faltante> <coordenada_o_faltante> <tamaño_o_faltante> <color_o_faltante> <contenido_o_faltante> 
-    ```
-    Especificación del comportamiento:
-    - Se permite definir así un texto con las mismas caracteristicas previamente definidas para esta figura. 
-    - Es opcional inicializar un atributo con un valor: para ello se puede usar el operador "_" indicando así que será completado cuando sea referenciado posteriormente.
-
-    Restricciones Semánticas:
-    - El valor de cada uno de los atributos debe corresponder según lo especificado para un texto.
-    - No es posible cambiar el orden de los atributos.
-    - Todos los atributos de la figura deben ser especificados, ya sea con un valor o con el operador "_".
-
-15. Estructura Completado
-   
-   Constructo sintactico:
-   ```
-    <completado> ::= "@" <identificador> "::" <atributo_faltante>+
-   ```
-   Especificación del comportamiento:
-   - Permite usar y completar figuras previamente definidas mediante SET. Si una figura tenía partes faltantes, aquí se le completan los valores necesarios.
-   - Todo molde o definición de figura no será dibujado, será dibujado al completar sus atributos cuando es reutilizado. O simplemente reutilizado si ya tenía los atributos completos.
-
-   Restricciones Semánticas:
-   - El identificador referenciado debe haber sido previamente definido con SET
-   - Los atributos faltantes que se completen deben estar dentro de los tipos válidos de atributos (coordenadas, colores, radios, etc.). Y deben ingresarse en orden de acuerdo al orden de atributos que se omitieron en la definición de la figura reutilizable.
-   - El lenguaje no permite la sobreescritura de atributos en figuras ya definidas completamente. Si se intenta utilizar el operador '::' para modificar los atributos de una figura existente, esta acción no será posible, ya que el lenguaje no incluye un operador de sobreescritura. Una vez que se han especificado todos los atributos de una figura, estos no pueden ser alterados mediante operaciones adicionales.
-   - Si el usuario define un identificador que comience con mayuscula se informara un error.
-
-16. Estructura Referencia
-    
-    Constructo sintactico:
-   ```
-    <referencia> ::= "@" <identificador>
-   ```
-   Especificación del comportamiento:
-   - Permite referenciar figuras previamente definidas mediante SET. Este constructo se utiliza para crear una referencia a una figura específica que ha sido creada antes con el constructo "completado" y la totalidad de atributos cargados.
-
-   Restricciones Semánticas:
-   - El identificador referenciado debe haber sido previamente definido con SET
-   - Este constructo solo es valido para el caso en el que la estructura molde correspondiente no presente atributos faltantes.
-   - El lenguaje no permite la sobreescritura de atributos en figuras ya definidas completamente. Si se intenta utilizar el operador '::' para modificar los atributos de una figura existente, esta acción no será posible, ya que el lenguaje no incluye un operador de sobreescritura. Una vez que se han especificado todos los atributos de una figura, estos no pueden ser alterados mediante operaciones adicionales.
-   - Si el usuario define un identificador que comience con mayuscula se informara un error.
+    - Los atributos solo pueden ser agregados si no han sido completados previamente.
+    - Las coordenadas iniciales deben garantizar que el texto comience dentro de los límites del lienzo.
 
 ---
 
@@ -400,7 +279,9 @@ Para crear un rectángulo, debes ingresar un comando en el formato `R x y ancho 
 
 #### Salida en SVG:
 ```xml
-<rect x="10" y="20" width="100" height="50" fill="red" />
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="20" width="100" height="50" fill="red" />
+</svg>
 ```
 
 ### 2. Crear un Círculo
@@ -409,7 +290,9 @@ El comando para crear un círculo tiene el formato ```C cx cy radio color .```.
 #### Entrada: ```C 50 50 25 azul .```
 #### Salida en SVG:
 ```xml
-<circle cx="50" cy="50" r="25" fill="blue" />
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <circle cx="50" cy="50" r="25" fill="blue" />
+</svg>
 ```
 
 ### 3. Crear una Elipse
@@ -418,7 +301,9 @@ Para generar una elipse, el formato del comando es ```E cx cy radioX radioY colo
 #### Entrada: ```E 75 75 50 25 verde .```
 #### Salida en SVG:
 ```xml
-<ellipse cx="75" cy="75" rx="50" ry="25" fill="green" />
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <ellipse cx="75" cy="75" rx="50" ry="25" fill="green" />
+</svg>
 ```
 
 ### 4. Crear una Línea
@@ -427,7 +312,9 @@ El formato para crear una línea es ```L x1 y1 x2 y2 color grosor .```.
 #### Entrada: ```L 10 10 100 100 negro 2 .```
 #### Salida: 
 ```xml
-<line x1="10" y1="10" x2="100" y2="100" stroke="black" stroke-width="2" />
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <line x1="10" y1="10" x2="100" y2="100" stroke="black" stroke-width="2" />
+</svg>
 ```
 
 ### 5. Crear un texto
@@ -436,9 +323,9 @@ El formato para crear un texto es ```T x y tamaño color contenido .```.
 #### Entrada: ```T 50 50 30 verde "hola mundo" .```
 #### Salida: 
 ```xml
-<text x="50" y="50" font-size="30" color="green" > 
-hola mundo 
-</text>
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <text x="50" y="50" font-size="30" color="green" >hola mundo</text>
+</svg>
 ```
 
 ### 5. Uso de Valores por Defecto
@@ -449,7 +336,9 @@ hola mundo
   #### Entrada: ```R 20 30 80 40 .```
   #### Salida:
   ```xml
-  <rect x="20" y="30" width="80" height="40" fill="black" />
+  <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="20" y="30" width="80" height="40" fill="black" />
+  </svg>
   ```
 
 #### 5.2 Tamaño por defecto
@@ -458,9 +347,9 @@ hola mundo
   #### Entrada: ```T 50 50 verde "hola mundo" .```
   #### Salida:
   ```xml
-  <text x="50" y="50" font-size="20" color="green" > 
-  hola mundo 
-  </text>
+  <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <text x="50" y="50" font-size="20" color="green">hola mundo</text>
+  </svg>
   ```
 
 ### 6. Manejo de Errores
@@ -476,66 +365,7 @@ Los espacios adicionales entre los parámetros no afectan el procesamiento del c
 
 #### Salida:
 ```xml
-<rect x="10" y="20" width="100" height="50" fill="red" />
+<svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
+    <rect x="10" y="20" width="100" height="50" fill="red" />
+</svg>
 ```
-
-### 8. Definición de una figura con atributos incompletos y su completado
-Se utilizará la palabra reservada "SET" y los operadores de referencia y completado.
-
-#### Entrada: 
-```
-SET figura1 = R 10 20 30 _ "rojo" .
-@figura1 :: 40 .
-```
-
-#### Salida:
-```xml
-<rect x="10" y="20" width="30" height="40" fill="red" />
-```
-
-### 9. Definición de una figura con atributos completos y su reutilización
-Se utilizará la palabra reservada "SET" y el operador de referencia.
-
-#### Entrada: 
-```
-SET figura1 = R 10 20 30 40 "rojo" .
-@figura1 .
-```
-
-#### Salida:
-```xml
-<rect x="10" y="20" width="30" height="40" fill="red" />
-```
-
-### 10. Definición de una figura con atributos incompletos y su reutilización sin completar los atributos faltantes
-Se utilizará la palabra reservada "SET" y el operador de referencia.
-
-#### Entrada: 
-```
-SET figura1 = R 10 20 30 _ "rojo" .
-@figura1 .
-```
-
-#### Salida: "No es posible dibujar la figura dado que no tiene los atributos completos"
-
-### 11. Definición de una figura con atributos incompletos y su completado con un orden erroneo
-Se utilizará la palabra reservada "SET" y el operador de referencia y completado.
-
-#### Entrada: 
-```
-SET figura1 = R 10 20 30 _ _ .
-@figura1 :: "rojo" 40 .
-```
-
-#### Salida: "No es posible dibujar la figura dado que se completo la figura con un orden no válido"
-
-### 12. Definición de una figura con atributos completos y un intento no válido de sobreescritura
-Se utilizará la palabra reservada "SET" y el operador de referencia y completado.
-
-#### Entrada: 
-```
-SET figura1 = R 10 20 30 40 "rojo" .
-@figura1 :: R 10 20 30 40 "verde" .
-```
-
-#### Salida: "No es posible dibujar la figura dado que no existe el concepto de sobreescritura en nuestro lenguaje (por el momento)"
