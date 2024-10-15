@@ -78,7 +78,7 @@ El contenido del texto debera insertarse entre comillas simples ('').
 
     Regex para una cadena de caracteres:
     ```regex
-    [^']*'
+    '[^']*'
     ```
 4. COLOR:
 Los colores aceptados en el lenguaje se limitan a un conjunto predefinido de nombres de colores en español:
@@ -101,11 +101,11 @@ Indica el fin de una instrucción o declaración dentro del programa.
     \.
     ```
 6. PALABRA_CLAVE
-Las palabras clave son términos especiales en nuestro lenguaje, como 'VIEWPORT', que se utiliza para definir las dimensiones del lienzo o área de visualización en la que se dibujarán las figuras.
+Las palabras clave son términos especiales en nuestro lenguaje, como 'LIENZO', que se utiliza para definir las dimensiones del lienzo o área de visualización en la que se dibujarán las figuras.
 
     Regex para palabras clave:
     ```regex
-    (VIEWPORT)
+    (LIENZO)
     ```
 7. COMENTARIOS
 El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en la fase de análisis léxico. Los comentarios pueden ser de una sola línea o de múltiples líneas:
@@ -127,7 +127,7 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
 ```C
 <unidad-de-traduccion> ::= <lienzo> [opt] <figura>*
 
-<lienzo>  ::= "VIEWPORT" <ancho> <alto> "."
+<lienzo>  ::= "LIENZO" <ancho> <alto> "."
 <figura> ::= <rectangulo> "."| <circulo> "."| <elipse> "."| <linea> "."| <texto> "."
 
 <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> 
@@ -165,24 +165,24 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
    Especificación del comportamiento:
     - El primer paso en la unidad de traducción es la inicialización del lienzo, lo que permite un contexto en el cual las figuras serán dibujadas.
     - En ausencia de una declaración explícita, el sistema aplica dimensiones predeterminadas al lienzo, garantizando que siempre haya un área de dibujo.
-    - Después de la definición del lienzo, se puede procesar cualquier cantidad de figuras en secuencia. Cada figura será interpretada dentro del contexto del VIEWPORT definido anteriormente. El sistema acepta una secuencia vacía de figuras (es decir, solo el lienzo) sin errores.
+    - Después de la definición del lienzo, se puede procesar cualquier cantidad de figuras en secuencia. Cada figura será interpretada dentro del contexto del lienzo definido anteriormente. El sistema acepta una secuencia vacía de figuras (es decir, solo el lienzo) sin errores.
     - Cada figura dentro de la unidad de traducción se renderiza en el orden en que aparece, permitiendo superposición de elementos gráficos.
   
     Restricciones Semánticas:
     - Todas las figuras deben tener sus coordenadas dentro de los límites del lienzo especificado.
+    - Si se inicializa el lienzo, la unidad de traducción debe contener exactamente una sola definición de LIENZO y debe estar declarada antes de dibujar cualquier otra figura. 
 
 2. Constructo Lienzo
    
    Constructo sintactico:
    ```
-    <lienzo>  ::= "VIEWPORT" <ancho> <alto> "."
+    <lienzo>  ::= "LIENZO" <ancho> <alto> "."
    ```
    Especificación del comportamiento:
     - Se define el área donde se podrán dibujar las figuras. Se debe crear un lienzo con las dimensiones indicadas en ```ancho``` y ```alto```.
    
    Restricciones Semánticas:
     - Las dimensiones del lienzo deben ser apropiadas para el dispositivo o medio de visualización previsto.
-    - La unidad de traducción debe contener exactamente una definición de VIEWPORT
 
 3. Estructura Figura
    
