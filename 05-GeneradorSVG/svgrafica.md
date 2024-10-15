@@ -39,8 +39,8 @@ En resumen, el lenguaje prioriza la usabilidad y simplicidad, manteniendo un enf
 ```
 
 ### Ejemplo que demuestre todas las características del lenguaje:
-![SVGrafica](https://imgur.com/fVXzzCC.png)
-> *Basado en un diseño de tarjeta postal de Smalltalk*
+![SVGrafica](https://imgur.com/MsT99IX.png)
+> [Se puede ver el diseño original en este enlace](https://richardeng.medium.com/syntax-on-a-post-card-cb6d85fabf88)
 
 ## Especificación del nivel Léxico mediante Regex:
 El léxico del lenguaje define los tokens que se aceptarán en las entradas. Cada uno de estos elementos, conocidos como tokens, es esencial para la interpretación y ejecución de instrucciones dentro del lenguaje. A continuación, se describen los tipos de tokens que se utilizarán:
@@ -320,7 +320,7 @@ El formato para crear una línea es ```L x1 y1 x2 y2 color grosor .```.
 ### 5. Crear un texto
 El formato para crear un texto es ```T x y tamaño color contenido .```.
 
-#### Entrada: ```T 50 50 30 verde "hola mundo" .```
+#### Entrada: ```T 50 50 30 verde 'hola mundo' .```
 #### Salida: 
 ```xml
 <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
@@ -344,7 +344,7 @@ El formato para crear un texto es ```T x y tamaño color contenido .```.
 #### 5.2 Tamaño por defecto
   Al utilizar texto, si no se especifica un tamaño, el sistema asigna el tamaño 20 por defecto.
 
-  #### Entrada: ```T 50 50 verde "hola mundo" .```
+  #### Entrada: ```T 50 50 verde 'hola mundo' .```
   #### Salida:
   ```xml
   <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
