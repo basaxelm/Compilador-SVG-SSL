@@ -27,10 +27,10 @@ digraph SVGrafica {
     EmisorSVG [label="EmisorSVG.c"];
     
     // Definición de relaciones
-    Principal -> {AnalizadorSintacticoH GeneradorDeCodigoH} [label="importa"];
+    Principal -> {AnalizadorSintacticoH} [label="importa"];
     
     AnalizadorSintacticoH -> AnalizadorSintactico [label="implementa"];
-    AnalizadorSintactico -> {AnalizadorLexicoH AnalizadorSemanticoH ManejadorDeErroresH} [label="importa"];
+    AnalizadorSintactico -> {AnalizadorLexicoH AnalizadorSemanticoH ManejadorDeErroresH GeneradorDeCodigoH} [label="importa"];
     
     AnalizadorLexicoH -> AnalizadorLexico [label="implementa"];
     AnalizadorLexico -> DefinicionesDeTokens [label="importa"];
@@ -49,10 +49,11 @@ digraph SVGrafica {
     
     // Definición de rangos para ordenar los nodos
     { rank = source; Principal; }
-    { rank = same; AnalizadorSintacticoH; GeneradorDeCodigoH; }
-    { rank = same; AnalizadorLexicoH; AnalizadorSemanticoH; ManejadorDeErroresH; }
+    { rank = same; AnalizadorSintacticoH; }
+    { rank = same; AnalizadorLexicoH; AnalizadorSemanticoH; GeneradorDeCodigoH; ManejadorDeErroresH;  }
     { rank = same; DefinicionesDeTokens; TablaDeSimbolosH; EmisorSVGH; }
-    { rank = same; AnalizadorSintactico; GeneradorDeCodigo; }
+    { rank = same; AnalizadorSintactico; }
+    { rank = same; GeneradorDeCodigo; }
     { rank = same; AnalizadorLexico; AnalizadorSemantico; ManejadorDeErrores; }
     { rank = sink; TablaDeSimbolos; EmisorSVG; }
 }
