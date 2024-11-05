@@ -210,6 +210,7 @@ static Token leerLiteralTexto(void) {
     return token;
 }
 // Función para leer un lexema inválido completo
+// Esto lo surgió debido a que si tenemos $$azul, me retornaría TOKEN_ERROR, TOKEN_ERROR, TOKEN_COLOR. Pero todo el lexema es un error y no tiene q tratarse de manera independiente
 static Token leerErrorLexema(void) {
     Token token;
     char* p = lexema;
