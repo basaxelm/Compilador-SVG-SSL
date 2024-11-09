@@ -21,6 +21,7 @@ static Token siguiente;
 
 
 // F auxiliares
+
     // Cada nodo contiene un token recibido y el siguiente
 Nodo *crearNodo(Token token) {
     Nodo *nodo = (Nodo *) malloc(sizeof(Nodo));
@@ -55,45 +56,142 @@ void match(Arbol *arbol, TipoToken tipoRequerido) {
         actual = siguiente;
         agregarNodo(arbol, actual);
     } else {
-        errorSintactico();
+        errorSintactico(); // No coincide el token requerido con el obtenido 
     }
 }
 
 
-Arbol *procesarPalabraClave(Token token) {
+// Estructura de Figuras
+
+void parsearRectanguloElipse(Arbol *arbol) {
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_COLOR);
+    match(arbol, TOKEN_DELIMITADOR);
+}
+
+void parsearCirculo(Arbol *arbol) {
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_COLOR);
+    match(arbol, TOKEN_DELIMITADOR);
+}
+
+void parsearLinea(Arbol *arbol) {
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_COLOR);
+    match(arbol, TOKEN_DELIMITADOR);
+}
+
+void parsearTexto(Arbol *arbol) {
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_CONSTANTE);
+    match(arbol, TOKEN_COLOR);
+    match(arbol, TOKEN_LITERAL_TEXTO);
+    match(arbol, TOKEN_DELIMITADOR);
+}
+
+
+// F de parseo
+
+Arbol *procesarPalabraClave() {
     // Se crea el arbol y se procesan los atributos para cada palabra clave
-    Arbol *arbol = crearArbol(token);
 
-    actual = token;
+    Arbol *arbol = crearArbol(actual);
 
-    if(actual.valor.cadena == "LIENZO") {
+    if(strcmp(actual.valor.cadena, "LIENZO") == 0) {
         /* match(arbol, TOKEN_UNIDAD_MEDIDA) */
         match(arbol, TOKEN_CONSTANTE);
         match(arbol, TOKEN_CONSTANTE);
         match(arbol, TOKEN_DELIMITADOR);
     }
     return arbol;
+} // Esta f habilita agregar nuevas palabras claves
+
+Arbol *procesarFigura() {
+    // Se crea el arbol y se procesan los atributos para cada figura
+
+    Arbol *arbol = crearArbol(actual);
+
+    char fig = actual.valor.cadena;
+
+    switch (fig)
+    {
+    case 'R':
+        parsearRectanguloElipse(arbol);
+        break;
+
+    case 'C':
+        parsearCirculo(arbol);
+        break;
+
+    case 'E':
+        parsearRectanguloElipse(arbol);
+        break;
+
+    case 'L':
+        parsearLinea(arbol);
+        break;
+
+    case 'T':
+        parsearTexto(arbol);
+        break;    
+
+    default:
+        return; 
+        break;
+    }
+    return arbol;
 }
 
+
 // F principal
-void procesarTokens(Token token) {
 
-    for(int i = 0; i++; token.tipo != TOKEN_EOF) {
-        
-        switch (token.tipo)
-        { // Las raices siempre seran palabras claves o figuras
-        case TOKEN_PALABRA_CLAVE: 
-            arboles[i] = procesarPalabraClave(token);
-            break;
+void procesarTokens() {
 
-        case TOKEN_FIGURA:
-            procesarFigura(token);
-            break;
+    actual = getNextToken();
 
-        default:
-            errorSintactico();
-            break;
+    // En nuestro LP el primer constructo debe ser el LIENZO
+    if(actual.tipo == TOKEN_PALABRA_CLAVE) { 
+
+        if(strcmp(actual.valor.cadena, "LIENZO") == 0) {
+            
+            // Las raices siempre seran palabras claves o figuras
+            int i = 0;
+            arboles[i] = procesarPalabraClave();
+            actual = getNextToken();
+
+            for(i ; i++; actual.tipo != TOKEN_EOF) {
+            
+                switch (actual.tipo)
+                { 
+                case TOKEN_FIGURA:
+                    arboles[i] = procesarFigura();
+                    actual = getNextToken();
+                    break;
+
+                default:
+                    errorSintactico(); // El token recibido no corresponde al comienzo de un constructo
+                    break;
+                }
+            }
+        } else {
+            errorSintactico(); // La primera sentencia debe ser un lienzo
         }
     }
+
+/* Falta resolver:
+    - Arreglo estatico con comportamiento dinamico para aumentar su tamaño
+    - Resolver el token faltante para LIENZO
+    - Coordinar con Scanner y generador de codigo
+ */
     
 }
