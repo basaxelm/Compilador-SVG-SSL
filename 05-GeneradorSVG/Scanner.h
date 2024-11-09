@@ -13,7 +13,8 @@ typedef enum {
     TOKEN_PALABRA_CLAVE,
     TOKEN_LITERAL_TEXTO,
     TOKEN_EOF, //El profe mencionó que hay que distinguir de un token erroneo del EOF
-    TOKEN_ERROR //El profe mencionó q tiene q estar
+    TOKEN_ERROR, //El profe mencionó q tiene q estar
+    TOKEN_UNIDAD
 } TipoToken;
 
 // Unión para almacenar el valor del token

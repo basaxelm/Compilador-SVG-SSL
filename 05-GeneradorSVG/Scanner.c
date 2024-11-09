@@ -22,15 +22,20 @@ static const TablaTokens tablaTokens[] = {
     {"amarillo", TOKEN_COLOR},
     {"azul", TOKEN_COLOR},
     {"blanco", TOKEN_COLOR},
+    {"cm", TOKEN_UNIDAD},
+    {"in", TOKEN_UNIDAD},
     {"negro", TOKEN_COLOR},
+    {"porc", TOKEN_UNIDAD},
+    {"px", TOKEN_UNIDAD},
     {"rojo", TOKEN_COLOR},
     {"verde", TOKEN_COLOR}
 };
 
+
 // Variables para la linea y columna actuales
 static char caracterActual;
 static int lineaActual = 1;
-static int columnaActual = 1;
+static int columnaActual = 0;
 
 // Variable estática para almacenar el último token espiado
 static Token tokenVistaPrevia;
@@ -62,13 +67,12 @@ static void leerSiguienteCaracter(void) {
     caracterActual = getchar();
     if (caracterActual == '\n') {
         lineaActual++;
-        columnaActual = 1;
+        columnaActual = 0;
     } else {
-        if(!isspace(caracterActual)){
-            columnaActual++;
-        }
+        columnaActual++;
     }
 }
+
 
 // Función para ver el siguiente token sin consumirlo (Lo vimos varias veces en clase, creo q servirá para el parser, nose)
 Token verSiguienteTokenSinConsumir(void) {
@@ -123,6 +127,9 @@ static Token leerNumero(void) {
     Token token;
     char* p = lexema; // Con el puntero es más fácil recorrer el char y para no perder la referencia al comienzo de lexema
     
+    token.linea = lineaActual;
+    token.columna = columnaActual;
+
     while (isdigit(caracterActual)) {
         *p++ = caracterActual;
         leerSiguienteCaracter();
@@ -134,8 +141,7 @@ static Token leerNumero(void) {
         *p = '\0'; //Esto lo vimos en clase el dia 15/10, es más performante
         token.tipo = TOKEN_CONSTANTE;
         token.valor.entero = atoi(lexema);
-        token.linea = lineaActual;
-        token.columna = columnaActual;
+        
     } else {
         // Si no es un delimitador válido, seguir leyendo el lexema inválido
         while (!isspace(caracterActual) && caracterActual != '.' && caracterActual != EOF && caracterActual != '#') {
@@ -161,6 +167,9 @@ static Token leerTokenDeTabla(void) {
     Token token;
     char* p = lexema;
     
+    token.linea = lineaActual;
+    token.columna = columnaActual;
+
     while (isalpha(caracterActual) || caracterActual == '_' || isdigit(caracterActual)) { // Solo letras porque quitamos el identificador que existia para la funcionalidad "referencia - @identificador"
         *p++ = caracterActual;
         leerSiguienteCaracter();
@@ -177,8 +186,7 @@ static Token leerTokenDeTabla(void) {
     }
     
     token.valor.cadena = strdup(lexema); //No estoy seguro si el valor de una palabra reservada es un string. Creo q el profe habia mencionado q el valor era un valor representativo o que era el nombre de la variable en sí, nose
-    token.linea = lineaActual;
-    token.columna = columnaActual;
+    
 
     return token;
 }
@@ -215,6 +223,9 @@ static Token leerErrorLexema(void) {
     Token token;
     char* p = lexema;
 
+    token.linea = lineaActual;
+    token.columna = columnaActual;
+
     // Comenzamos a capturar el lexema inválido
     while (!isspace(caracterActual) && caracterActual != '.' && caracterActual != '#' && 
            caracterActual != '"' && caracterActual != EOF) {
@@ -226,8 +237,6 @@ static Token leerErrorLexema(void) {
 
     token.tipo = TOKEN_ERROR;
     token.valor.cadena = strdup(lexema); // Almacenar el lexema inválido
-    token.linea = lineaActual;
-    token.columna = columnaActual;
 
     return token;
 }
@@ -288,7 +297,7 @@ Token getNextToken(void) {
 // Función para inicializar el scanner desde stdin
 void inicializarScanner(void) {
     lineaActual = 1;
-    columnaActual = 1;
+    columnaActual = 0;
     fueEspiado = 0;
     leerSiguienteCaracter();
 }
@@ -321,6 +330,9 @@ void imprimirToken(Token token) {
             break;
         case TOKEN_ERROR:
             printf("ERROR\n");
+            break;
+        case TOKEN_UNIDAD:
+            printf("UNIDAD: %s\n", token.valor.cadena);
             break;
         default:
             printf("TOKEN DESCONOCIDO\n");
