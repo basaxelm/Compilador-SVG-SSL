@@ -3,7 +3,7 @@
 #include <string.h>
 #include "Scanner.h"
 
-#define MAX_LENGTH 25
+#define MAX_LENGTH 10
 
 typedef struct {
     ValorToken valor;
@@ -28,7 +28,7 @@ const Token colorDefault = { // Token default para color
 
 const Token grosorDefault = { // Token default para grosor (de linea)
     TOKEN_CONSTANTE,
-    {.entero = 5},
+    {.entero = 1},
     1,
     1
 };
@@ -276,7 +276,8 @@ void procesarTokens() {
             
         // Las raices siempre seran palabras claves o figuras
         int i = 0;
-        arboles[i] = procesarPalabraClave();
+        Arbol *lienzo = procesarPalabraClave(); 
+        arboles[i] = verificarRestricciones(lienzo);
         actual = getNextToken();
 
         for(i; actual.tipo != TOKEN_EOF; i++) {
@@ -284,7 +285,8 @@ void procesarTokens() {
             switch (actual.tipo)
             { 
             case TOKEN_FIGURA:
-                arboles[i] = procesarFigura();
+                Arbol *arbol = procesarFigura(); // El arbol 
+                arboles[i] = verificarRestricciones(arbol);
                 actual = getNextToken();
                 break;
 
@@ -296,7 +298,10 @@ void procesarTokens() {
     }
 
 /* Falta resolver:
-    - Arreglo estatico con comportamiento dinamico para aumentar su tamaño
+    - Arreglo estatico con comportamiento dinamico para aumentar su tamaño: Ver puntero a puntero (**)
+    - Valores default para lienzo
+    - Reemplazar arbol con raiz
+    -
  */
     
 }
