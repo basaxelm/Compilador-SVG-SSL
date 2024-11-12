@@ -1,185 +1,175 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include "Scanner.h"
 
-#define MAX_UNIT_LEN 10 //Se puede plantear otra cantidad
+#define MAX_LENGTH 25
+#define INITIAL_CAPACITY 10
 
-// Definición de tipos de figuras
-typedef enum { 
-    RECTANGULO, 
-    CIRCULO, 
-    ELIPSE, 
-    LINEA, 
-    TEXTO } TipoFigura;
 
-// Estructura base para una figura: de esta forma logro poder almacenar distintas figuras en un mismo array
-typedef struct Figura {
-    TipoFigura tipo; // Tipo de figura
-} Figura;
 
-// Estructura para un rectángulo
-typedef struct Rectangulo {
-    Figura base; // Base común
-    int posX, posY;    // Coordenadas
-    int ancho, alto;
-    char color[20];
-} Rectangulo;
+typedef union {
+    int entero;
+    char* cadena;
+} ValorToken;
 
-// Estructura para un círculo
-typedef struct Circulo {
-    Figura base; // Base común
-    int posX, posY;  // Centro
-    int radio;
-    char color[20];
-} Circulo;
+typedef struct {
+    ValorToken valor;;
+    Nodo *siguiente;
+} Nodo;
 
-// Estructura para una elipse
-typedef struct Elipse {
-    Figura base; // Base común
-    int posX, posY;  // Centro
-    int radioX, radioY;
-    char color[20];
-} Elipse;
+typedef Nodo *Raiz;
 
-// Estructura para una línea
-typedef struct Linea {
-    Figura base; // Base común
-    int posX1, posY1, posX2, posY2; // Puntos finales
-    int grosor;
-    char color[20];
-} Linea;
+//Datos necesarios para ela estructura dinamica
+Nodo **arboles [MAX_LENGTH];        // ** de esta forma puedo trabajar con arrays dinamicos, mi lista debe ser de puntero(NodoRaiz)
+int capacidad = INITIAL_CAPACITY;  
+int cantidad = 0;
 
-// Estructura para un texto
-typedef struct Texto {
-    Figura base; // Base común
-    int posX, posY;    // Coordenadas
-    int tamanio;
-    char color[20];
-    char contenido[100];
-} Texto;
-
-// Estructura para el lienzo
-typedef struct Lienzo {
-    char unidad[MAX_UNIT_LEN];
-    int ancho, alto;
-    Figura** figuras;   // Array dinámico de punteros a figuras
-    int cantidadFiguras;    // Cantidad de figuras en el array
-    int capacidadFiguras; // Capacidad actual del array dinámico
+typedef struct {
+    char* unidad;
+    int coordenadaX;
+    int coordenadaY;
 } Lienzo;
 
 
+//ejemplo de lienzo por defecto modificar valores a gusto, 
+Lienzo lienzoGlobal = {
+    .unidad = "px",       // Unidad de medida (por ejemplo, "cm" o "px")
+    .coordenadaX = 1000,   // Coordenada X inicial
+    .coordenadaY = 1000    // Coordenada Y inicial
+};
 
-/*
-Nota: seria bueno poder definir el lienzo como la raiz del arbol y que las figuras esten un nivel por debajo,
-Ademas esto me permitiria a futuro, si se quisiera agregar la posibilidad de definir mas lienzos: podria tener un array de lienzos
-y que cada una tenga su propio array de figuras, evitando tener un solo array para todas las definiciones.
+//DEFINIR PREVIAMENTE EN EL PARSER UNA VARIABLE y pasarla a la funcion generarCodigoSvg
+//char* unidadDeMedida = lienzoGlobal.unidad;
 
-                                                     Lienzo
-                                                       |     
-                  _____________________________________|________________________________________
-                  |                                   |      |      |         |               |
-              figuras (Array dinámico de Figura,   unidad, ancho, alto, cantidadFiguras, capacidadFiguras
-                  |   con una cantidad inicial x)
-       ___________|___________________________________________________________________
-       |            |               |              |                |               |
-Rectangulo1     Circulo1        Elipse1          Linea1             Texto1          ...(mas figuras del lienzo)
-       |            |               |              |                |
-_______|____   _____|______   ______|____   _______|_____   ________|____
-|  | | |  |    |  |  |  |     | |  | | |     |  | | | | |    | |  | | |        
-posX, posY,   posX, posY,  posX, posY,       posX1, posY1,   posX, posY,
-ancho, alto,  radio, color radioX, radioY,   posX2, posY2,   tamanio, color, 
-color                       color            grosor, color   contenido
-
- */
-
-
-void generarCodigoSvg(Lienzo *lienzo);
-void imprimirFigura(Figura *figura, Lienzo *lienzo);
-void imprimirRectangulo(Rectangulo *rect, Lienzo *lienzo);
-void imprimirCirculo(Circulo *circulo, Lienzo *lienzo);
-void imprimirElipse(Elipse *elipse, Lienzo *lienzo);
-void imprimirLinea(Linea *linea, Lienzo *lienzo);
-void imprimirTexto(Texto *texto, Lienzo *lienzo);
+void generarCodigoSvg(Nodo **arboles , int cantidad, char* unidad);
+void imprimirFigura(Raiz raiz, char* unidad);
+void imprimirLienzo(int ancho, int alto, char* unidad);
+void imprimirRectangulo(int x, int y, int ancho, int alto, char* color, char* unidad);
+void imprimirCirculo(int cx,int cy,int radio,char* color,char* unidad);
+void imprimirElipse(int cx, int cy, int rx, int ry, char* color, char* unidad);
+void imprimirLinea(int x1, int y1, int x2, int y2, int grosor, char* color, char* unidad);
+void imprimirTexto(int x, int y, int tamano, char* color, char* contenido, char* unidad);
 
 
 
 
-void generarCodigoSvg(Lienzo *lienzo) {
-    // Cabecera de SVG (lienzo)
-    printf("<svg width=\"%d%s\" height=\"%d%s\">\n", 
-           lienzo->ancho, lienzo->unidad, lienzo->alto, lienzo->unidad);                    //Entiendo que xmlns=\"http://www.w3.org/2000/svg\" es necesario para que un navegador o procesador lo reconozca como svg
+void generarCodigoSvg(Nodo **arboles, int cantidad, char* unidad) {
     
-    // Procedo a imprimir todas las figuras
-    for (int i = 0; i < lienzo->cantidadFiguras; i++) {
-        imprimirFigura(lienzo->figuras[i], lienzo);
+    for (int i = 0; i < cantidad; i++) {
+        imprimirFigura(arboles[i], unidad);
     }
-    printf("</svg>\n"); //cierre
+    printf("</svg>\n");
 }
 
 
 
-void imprimirFigura(Figura *figura, Lienzo *lienzo) {
-    switch (figura->tipo) {
-        case RECTANGULO:
-            imprimirRectangulo((Rectangulo *)figura, lienzo);  //Paso el lienzo para agregar la unidad de medida
-            break;
-        case CIRCULO:
-            imprimirCirculo((Circulo *)figura, lienzo);  
-            break;
-        case ELIPSE:
-            imprimirElipse((Elipse *)figura, lienzo);  
-            break;
-        case LINEA:
-            imprimirLinea((Linea *)figura, lienzo);  
-            break;
-        case TEXTO:
-            imprimirTexto((Texto *)figura, lienzo);  
-            break;
+void imprimirFigura(Raiz raiz, char* unidad) {
+    char* fig = raiz->valor.cadena;
+    if (strcmp(fig, "LIENZO") == 0){
+        Nodo* nodoTemp = raiz->siguiente;               //Inicio del segundo nodo dado que el primero contiene la unidad de medida
+        int ancho = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int alto = nodoTemp->valor.entero;
+        imprimirLienzo(ancho, alto, unidad);
+    }else if (strcmp(fig, "R") == 0){
+        Nodo* nodoTemp = raiz;  
+        int x = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int y = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int ancho = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int alto = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        char* color = nodoTemp->valor.cadena;
+        imprimirRectangulo(x, y, ancho, alto, color, unidad);
+    }else if (strcmp(fig, "C") == 0){
+        Nodo* nodoTemp = raiz;  
+        int cx = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int cy = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int radio = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        char* color = nodoTemp->valor.cadena;
+        imprimirCirculo(cx, cy, radio, color, unidad);
+    }else if (strcmp(fig, "E") == 0){
+        Nodo* nodoTemp = raiz;  
+        int cx = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int cy = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int rx = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int ry = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        char* color = nodoTemp->valor.cadena;
+        imprimirElipse(cx, cy, rx, ry, color, unidad);
+    }else if (strcmp(fig, "L") == 0){
+        Nodo* nodoTemp = raiz;
+        int x1 = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int y1 = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int x2 = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int y2 = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int grosor = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        char* color = nodoTemp->valor.cadena;
+        imprimirLinea(x1, y1, x2, y2, grosor, color, unidad); 
+    }else if (strcmp(fig, "T") == 0) {
+        Nodo* nodoTemp = raiz;
+        int x = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int y = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        int tamano = nodoTemp->valor.entero;
+        nodoTemp = nodoTemp->siguiente;
+        char* color = nodoTemp->valor.cadena;
+        nodoTemp = nodoTemp->siguiente;
+        char* contenido = nodoTemp->valor.cadena;
+        imprimirTexto(x, y, tamano, color, contenido, unidad);
     }
+}
+
+
+// Función para imprimir el lienzo
+void imprimirLienzo(int ancho, int alto, char* unidad){
+    printf("<svg width=\"%d%s\" height=\"%d%s\">\n", ancho, unidad, alto, unidad);
 }
 
 // Función para imprimir el rectángulo
-void imprimirRectangulo(Rectangulo *rect, Lienzo *lienzo) {
-    printf("<rect x=\"%d%s\" y=\"%d%s\" width=\"%d%s\" height=\"%d%s\" fill=\"%s\" />\n",
-           rect->posX, lienzo->unidad, rect->posY, lienzo->unidad,
-           rect->ancho, lienzo->unidad, rect->alto, lienzo->unidad, rect->color);
+void imprimirRectangulo(int x, int y, int ancho, int alto, char* color, char* unidad) {
+    printf("<rect x=\"%d%s\" y=\"%d%s\" width=\"%d%s\" height=\"%d%s\" fill=\"%s\" />\n", 
+            x, unidad, y, unidad, ancho, unidad, alto, unidad, color);
 }
 
 // Función para imprimir el círculo
-void imprimirCirculo(Circulo *circulo, Lienzo *lienzo) {
-    printf("<circle cx=\"%d%s\" cy=\"%d%s\" r=\"%d%s\" fill=\"%s\" />\n",
-           circulo->posX, lienzo->unidad, circulo->posY, lienzo->unidad,
-           circulo->radio, lienzo->unidad, circulo->color);
+void imprimirCirculo(int cx,int cy,int radio,char* color,char* unidad) {
+    printf("<circle cx=\"%d%s\" cy=\"%d%s\" r=\"%d%s\" fill=\"%s\" />\n", 
+            cx, unidad, cy, unidad, radio, unidad, color);
 }
 
 // Función para imprimir la elipse
-void imprimirElipse(Elipse *elipse, Lienzo *lienzo) {
-    printf("<ellipse cx=\"%d%s\" cy=\"%d%s\" rx=\"%d%s\" ry=\"%d%s\" fill=\"%s\" />\n",
-           elipse->posX, lienzo->unidad, elipse->posY, lienzo->unidad,
-           elipse->radioX, lienzo->unidad, elipse->radioY, lienzo->unidad, elipse->color);
+void imprimirElipse(int cx, int cy, int rx, int ry, char* color, char* unidad) {
+    printf("<ellipse cx=\"%d%s\" cy=\"%d%s\" rx=\"%d%s\" ry=\"%d%s\" fill=\"%s\" />\n", 
+            cx, unidad, cy, unidad, rx, unidad, ry, unidad, color);
 }
 
 // Función para imprimir la línea
-void imprimirLinea(Linea *linea, Lienzo *lienzo) {
-printf("<line x1=\"%d%s\" y1=\"%d%s\" x2=\"%d%s\" y2=\"%d%s\" stroke-width=\"%d%s\" stroke=\"%s\" />\n",      
-       linea->posX1, lienzo->unidad, linea->posY1, lienzo->unidad,
-       linea->posX2, lienzo->unidad, linea->posY2, lienzo->unidad,
-       linea->grosor, lienzo->unidad, linea->color);
+void imprimirLinea(int x1, int y1, int x2, int y2, int grosor, char* color, char* unidad) {
+    printf("<line x1=\"%d%s\" y1=\"%d%s\" x2=\"%d%s\" y2=\"%d%s\" stroke=\"%s\" stroke-width=\"%d%s\" />\n", 
+            x1, unidad, y1, unidad, x2, unidad, y2, unidad, color, grosor, unidad);
 }
 
 // Función para imprimir el texto
-void imprimirTexto(Texto *texto, Lienzo *lienzo) {
-    printf("<text x=\"%d%s\" y=\"%d%s\" font-size=\"%d%s\" fill=\"%s\">%s</text>\n",
-           texto->posX, lienzo->unidad, texto->posY, lienzo->unidad,
-           texto->tamanio, lienzo->unidad, texto->color, texto->contenido);
+void imprimirTexto(int x, int y, int tamano, char* color, char* contenido, char* unidad) {
+    printf("<text x=\"%d%s\" y=\"%d%s\" font-size=\"%d%s\" fill=\"%s\">%s</text>\n", 
+            x, unidad, y, unidad, tamano, unidad, color, contenido);
 }
-
-
-
-
-
-
-
 
 
 
@@ -207,41 +197,62 @@ de esta forma en el peor de los casos estaria desperdiciando 9 espacios de memor
 
 
 //SE IMPLEMENTARIA EN EL PARSER
-void agregarFigura(Lienzo *lienzo,Figura *figura) {
-    // Verificamos si hay espacio para agregar una nueva figura
-    if (lienzo->cantidadFiguras == lienzo->capacidadFiguras) {
-        // Si no hay espacio, redimensionamos el array con realloc (aumentamos en pasos de 10)
-        int nuevaCapacidad = lienzo->capacidadFiguras + 10; // Aumentamos la capacidad en 10
-        Figura **nuevoArray = realloc(lienzo->figuras, nuevaCapacidad * sizeof(Figura*));
-        // Verificamos si realloc fue exitoso
-        if (nuevoArray == NULL) {
-            printf("Error al redimensionar el array de figuras.\n");
-            return;  // Termina la ejecución si realloc falla
+
+void agregarRaiz(Nodo **arboles, int *capacidad, int *tamano, Raiz raiz) {
+    // Verificar si hay espacio suficiente en el arreglo de punteros
+    if (*tamano >= *capacidad) {
+        // Si no hay espacio, aumentar la capacidad en 10
+        *capacidad += 10;
+
+        // Redimensionar el arreglo de punteros para almacenar más nodos
+        *arboles = (Nodo**)realloc(*arboles, *capacidad * sizeof(Nodo*));
+
+        // Verificar si realloc falló
+        if (*arboles == NULL) {
+            //VER COMO MANEJAR EL ERROR           <<<<<---------------------===============
         }
-        // Actualizamos el array y la capacidad
-        lienzo->figuras =nuevoArray;
-        lienzo->capacidadFiguras= nuevaCapacidad;
     }
-    // Agregamos la figura al array
-    lienzo->figuras[lienzo->cantidadFiguras]= figura;
-    // Incrementamos el contador de figuras
-    lienzo->cantidadFiguras++;
+    (arboles)[*tamano] = raiz;
+    // Incrementar el tamaño del arreglo (cantidad de punteros almacenados)
+    (*tamano)++;
 }
+
 
 
 
 
 
 //SERIA BUENO AL FINAL DE LA TRADUCCION (siempre y cuando no haya ningun error) LIBERAR LOS RECURSOS USADOS EN EL ARBOL SINTACTICO
-
 //SE IMPLEMENTARIA AL FINALIZAR EL MAIN (A CONTINUACION DEL GENERADOR DE CODIGO)
-void liberarMemoria(Lienzo *lienzo) {
-    // Pirmero liberamos cada figura dentro del lienzo
-    for (int i = 0; i < lienzo->cantidadFiguras; i++) {
-        free(lienzo->figuras[i]); // Liberamos la memoria de cada figura
+
+
+
+void liberarArboles(Nodo **arboles, int tamano) {
+    for (int i = 0; i < tamano; i++) {
+        if (arboles[i] != NULL) {
+            liberarLista(arboles[i]);  
+        }
     }
-    // Liberamos el array de punteros a figuras
-    free(lienzo->figuras);
-    // Por ultimo liberamos el lienzo 
-    free(lienzo);
+    free(arboles);
 }
+
+
+void liberarLista(Nodo* raiz) {
+    while (raiz != NULL) {
+        Nodo* siguiente = raiz->siguiente;  
+        liberarNodo(raiz);                  
+        raiz = siguiente;                   
+    }
+}
+
+
+void liberarNodo(Nodo* nodo) {
+    if (nodo == NULL) return;
+
+    if (nodo->valor.cadena != NULL) {         //Ir liberando cada elemento de la estructura, asi mismo analizar si almacena un int o char*
+        free(nodo->valor.cadena); 
+    }
+
+    free(nodo);
+}
+
