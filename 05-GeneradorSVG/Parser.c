@@ -3,18 +3,21 @@
 #include <string.h>
 #include "Scanner.h"
 
-#define MAX_LENGTH 10
+#define INITIAL_CAPACITY 10
+
+/* Estructuras a utilizar para el parser y el arbol */
 
 typedef struct {
     ValorToken valor;
     struct Nodo *siguiente;
 } Nodo;
 
-typedef struct {
-    Nodo *raiz;
-} Arbol;
 
-Arbol *arboles[MAX_LENGTH];
+Nodo **arboles;
+int capacidad = INITIAL_CAPACITY;
+int tamanio = 0;
+
+char* unidadDeMedida;
 
 static Token actual;
 static Token siguiente;
@@ -41,9 +44,17 @@ const Token tamanioDefault = { // Token default para tamaño (de texto)
 };
 
 
-// F auxiliares
+/* F auxiliares */
 
-    // Cada nodo contiene el valor del token recibido
+    // A partir de una raiz, se crea el arbol simple para la figura
+Nodo *crearArbol(Token token) {
+    Nodo *raiz = (Nodo *) malloc(sizeof(Nodo));
+    raiz -> valor = token.valor;
+    raiz -> siguiente = NULL;
+    return raiz;
+}
+
+    // Permite crear un nodo a partir de un token
 Nodo *crearNodo(Token token) {
     Nodo *nodo = (Nodo *) malloc(sizeof(Nodo));
     nodo -> valor = token.valor;
@@ -51,24 +62,15 @@ Nodo *crearNodo(Token token) {
     return nodo;
 }
 
-    // Cada arbol contiene un primer token recibido que sera la raiz del arbol
-    // En nuestro LP, todas las sentencias se representan como arboles simples
-Arbol *crearArbol(Token token) {
-    Arbol *arbol = (Arbol *) malloc(sizeof(Arbol));
-    arbol -> raiz = crearNodo(token);
-    return arbol;
-}
-
     // Dado un arbol y un token, lo incorpora al arbol
-void agregarNodo(Arbol *arbol, Token token) {
-    Nodo *actual = arbol -> raiz;
+void agregarNodo(Nodo *raiz, Token token) {
+    Nodo *actual = raiz -> siguiente;
 
     while(actual -> siguiente != NULL){
         actual = actual -> siguiente;
     }
     actual -> siguiente = crearNodo(token);
 }
-
 
     // match recibe un TipoToken como argumento y verifica que sea igual al del siguiente token 
 void match(TipoToken tipoRequerido) {
@@ -81,10 +83,24 @@ void match(TipoToken tipoRequerido) {
     }
 }
 
+    // Esta f permite que el array de arboles tenga un comportamiento dinamico
+void agregarRaiz(Nodo **arboles, Nodo *raiz) {
 
-// Estructura de Figuras
+    if(tamanio >= capacidad) { 
+        capacidad += 10;
 
-void parsearRectanguloElipse(Arbol *arbol) {
+        *arboles = (Nodo **) realloc(*arboles, capacidad * sizeof(Nodo));
+
+        // agregar verificacion de error si realloc devuelve NULL
+    }
+
+    (arboles)[tamanio] = raiz;
+    tamanio++;
+}
+
+/* Estructura de Figuras */
+
+void parsearRectanguloElipse(Nodo *raiz) {
     // Cada estructura tiene sus TipoToken requeridos y su posicion es de 0 a n
     const TipoToken requeridos[] = {
         TOKEN_CONSTANTE,    //0
@@ -102,18 +118,18 @@ void parsearRectanguloElipse(Arbol *arbol) {
         // Si no hay match, o es un atributo default o es un error
         if(siguiente.tipo != requeridos[i]) {
             if(i == 4 && siguiente.tipo == TOKEN_DELIMITADOR) { 
-                agregarNodo(arbol, colorDefault); // -> primero agrega el default
-                i = 5 ; actual = siguiente; // -> Luego actualiza el contador y el estado de actual
+                agregarNodo(raiz, colorDefault); // -> primero agrega el default
+                i += 1 ; actual = siguiente; // -> Luego actualiza el contador y el estado de actual
             } else {
                 errorSintactico(); // No corresponde el token recibido con el requerido ni tampoco es default
             }
         }
         
-        agregarNodo(arbol, actual); // se agrega el nodo al arbol
+        agregarNodo(raiz, actual); // se agrega el nodo al arbol
     }
 }
 
-void parsearCirculo(Arbol *arbol) {
+void parsearCirculo(Nodo *raiz) {
     const TipoToken requeridos[] = {
         TOKEN_CONSTANTE,    //0
         TOKEN_CONSTANTE,    //1
@@ -127,18 +143,18 @@ void parsearCirculo(Arbol *arbol) {
 
         if(siguiente.tipo != requeridos[i]) {
             if(i == 3 && siguiente.tipo == TOKEN_DELIMITADOR) { 
-                agregarNodo(arbol, colorDefault); 
-                i = 4 ; actual = siguiente; 
+                agregarNodo(raiz, colorDefault); 
+                i += 1 ; actual = siguiente; 
             } else {
                 errorSintactico(); 
             }
         }
         
-        agregarNodo(arbol, actual); 
+        agregarNodo(raiz, actual); 
     }
 }
 
-void parsearLinea(Arbol *arbol) {
+void parsearLinea(Nodo *raiz) {
     const TipoToken requeridos[] = {
         TOKEN_CONSTANTE,    //0
         TOKEN_CONSTANTE,    //1
@@ -154,25 +170,25 @@ void parsearLinea(Arbol *arbol) {
 
         if(siguiente.tipo != requeridos[i]) {
             if(i == 4 && siguiente.tipo == TOKEN_COLOR) { 
-                agregarNodo(arbol, grosorDefault); 
-                i = 5 ; actual = siguiente; 
+                agregarNodo(raiz, grosorDefault); 
+                i += 1 ; actual = siguiente; 
             } else if (i == 4 && siguiente.tipo == TOKEN_DELIMITADOR) { 
-                agregarNodo(arbol, grosorDefault);
-                agregarNodo(arbol, colorDefault);
-                i = 6 ; actual = siguiente;
+                agregarNodo(raiz, grosorDefault);
+                agregarNodo(raiz, colorDefault);
+                i += 2 ; actual = siguiente;
             } else if (i == 5 && siguiente.tipo == TOKEN_DELIMITADOR) { 
-                agregarNodo(arbol, colorDefault); 
-                i = 6 ; actual = siguiente;
+                agregarNodo(raiz, colorDefault); 
+                i += 1 ; actual = siguiente;
             } else {
                 errorSintactico(); 
             }
         }
         
-        agregarNodo(arbol, actual); 
+        agregarNodo(raiz, actual); 
     }
 }
 
-void parsearTexto(Arbol *arbol) {
+void parsearTexto(Nodo *raiz) {
     const TipoToken requeridos[] = {
         TOKEN_CONSTANTE,        //0
         TOKEN_CONSTANTE,        //1
@@ -187,82 +203,80 @@ void parsearTexto(Arbol *arbol) {
 
         if(siguiente.tipo != requeridos[i]) {
             if(i == 2 && siguiente.tipo == TOKEN_COLOR) { 
-                agregarNodo(arbol, tamanioDefault); 
-                i = 3; actual = siguiente; 
+                agregarNodo(raiz, tamanioDefault); 
+                i += 1; actual = siguiente; 
             } else if (i == 2 && siguiente.tipo == TOKEN_LITERAL_TEXTO) { 
-                agregarNodo(arbol, tamanioDefault);
-                agregarNodo(arbol, colorDefault);
-                i = 4; actual = siguiente;
+                agregarNodo(raiz, tamanioDefault);
+                agregarNodo(raiz, colorDefault);
+                i += 2; actual = siguiente;
             } else if (i == 3 && siguiente.tipo == TOKEN_LITERAL_TEXTO) { 
-                agregarNodo(arbol, colorDefault); 
-                i = 4; actual = siguiente;
+                agregarNodo(raiz, colorDefault); 
+                i += 1; actual = siguiente;
             } else {
                 errorSintactico(); 
             }
         }
 
-        agregarNodo(arbol, actual);
+        agregarNodo(raiz, actual);
     }
 }
 
 
 // F de parseo
 
-Arbol *procesarPalabraClave() {
+Nodo *procesarPalabraClave() {
     // Se crea el arbol y se procesan los atributos para cada palabra clave
 
-    Arbol *arbol = crearArbol(actual);
+    Nodo *raiz = crearArbol(actual);
 
-    if(strcmp(actual.valor.cadena, "LIENZO") == 0) {
-        const TipoToken requeridos[] = {
-            TOKEN_UNIDAD,
-            TOKEN_CONSTANTE,
-            TOKEN_CONSTANTE,
-            TOKEN_DELIMITADOR
-        };
+    const TipoToken requeridos[] = {
+        TOKEN_UNIDAD,
+        TOKEN_CONSTANTE,
+        TOKEN_CONSTANTE,
+        TOKEN_DELIMITADOR
+    };
 
-        for(int i = 0; i < sizeof(requeridos) / sizeof(TipoToken); i++) {
-            match(requeridos[i]);
-            agregarNodo(arbol, actual);
-        }
+    for(int i = 0; i < sizeof(requeridos) / sizeof(TipoToken); i++) {
+        match(requeridos[i]);
+        agregarNodo(raiz, actual);
     }
-    return arbol;
+    return raiz;
 } 
 
-Arbol *procesarFigura() {
+Nodo *procesarFigura() {
     // Se crea el arbol y se procesan los atributos para cada figura
 
-    Arbol *arbol = crearArbol(actual);
+    Nodo *raiz = crearArbol(actual);
 
     char fig = actual.valor.cadena;
 
     switch (fig)
     {
     case 'R':
-        parsearRectanguloElipse(arbol);
+        parsearRectanguloElipse(raiz);
         break;
 
     case 'C':
-        parsearCirculo(arbol);
+        parsearCirculo(raiz);
         break;
 
     case 'E':
-        parsearRectanguloElipse(arbol);
+        parsearRectanguloElipse(raiz);
         break;
 
     case 'L':
-        parsearLinea(arbol);
+        parsearLinea(raiz);
         break;
 
     case 'T':
-        parsearTexto(arbol);
+        parsearTexto(raiz);
         break;    
 
     default:
         return; 
         break;
     }
-    return arbol;
+    return raiz;
 }
 
 
@@ -275,18 +289,17 @@ void procesarTokens() {
     if(strcmp(actual.valor.cadena, "LIENZO") == 0) {
             
         // Las raices siempre seran palabras claves o figuras
-        int i = 0;
-        Arbol *lienzo = procesarPalabraClave(); 
-        arboles[i] = verificarRestricciones(lienzo);
+        Nodo *raiz = procesarPalabraClave(); 
+        agregarRaiz(arboles, verificarRestricciones(raiz));
         actual = getNextToken();
 
-        for(i; actual.tipo != TOKEN_EOF; i++) {
+        for(tamanio; actual.tipo != TOKEN_EOF; tamanio++) {
         
             switch (actual.tipo)
             { 
             case TOKEN_FIGURA:
-                Arbol *arbol = procesarFigura(); // El arbol 
-                arboles[i] = verificarRestricciones(arbol);
+                Nodo *raiz = procesarFigura();  
+                agregarRaiz(arboles, verificarRestricciones(raiz));
                 actual = getNextToken();
                 break;
 
