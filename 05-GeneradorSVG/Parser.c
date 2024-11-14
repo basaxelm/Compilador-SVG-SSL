@@ -6,12 +6,12 @@
 #define INITIAL_CAPACITY 10
 
 /* Estructuras a utilizar para el parser y el arbol */
-
+ 
+    // Nodos y tokens
 typedef struct {
     ValorToken valor;
     struct Nodo *siguiente;
 } Nodo;
-
 
 Nodo **arboles;
 int capacidad = INITIAL_CAPACITY;
@@ -21,6 +21,8 @@ char* unidadDeMedida;
 
 static Token actual;
 static Token siguiente;
+
+    // Atributos default
 
 const Token colorDefault = { // Token default para color
     TOKEN_COLOR,
@@ -43,6 +45,35 @@ const Token tamanioDefault = { // Token default para tamaño (de texto)
     1
 };
 
+    // Lienzo default
+
+const Token lienzoDefault = { // Token default para tamaño (de texto)
+    TOKEN_PALABRA_CLAVE,
+    {.cadena = "LIENZO"},
+    1,
+    1
+};
+
+const Token anchoAltoDefault = { // Token default para tamaño (de texto)
+    TOKEN_CONSTANTE,
+    {.entero = 500},
+    1,
+    1
+};
+
+const Token unidadDefault = { // Token default para tamaño (de texto)
+    TOKEN_UNIDAD,
+    {.cadena = "px"},
+    1,
+    1
+};
+
+const Token delimitador = { // Token default para tamaño (de texto)
+    TOKEN_DELIMITADOR,
+    {.cadena = "."},
+    1,
+    1
+};
 
 /* F auxiliares */
 
@@ -224,6 +255,15 @@ void parsearTexto(Nodo *raiz) {
 
 // F de parseo
 
+Nodo *agregarLienzoDefault() {
+    Nodo *raiz = crearArbol(lienzoDefault);
+    agregarNodo(raiz, unidadDefault);
+    agregarNodo(raiz, anchoAltoDefault);
+    agregarNodo(raiz, anchoAltoDefault);
+    agregarNodo(raiz, delimitador);
+    return raiz;
+}
+
 Nodo *procesarPalabraClave() {
     // Se crea el arbol y se procesan los atributos para cada palabra clave
 
@@ -238,6 +278,9 @@ Nodo *procesarPalabraClave() {
 
     for(int i = 0; i < sizeof(requeridos) / sizeof(TipoToken); i++) {
         match(requeridos[i]);
+
+        if(siguiente.tipo != requeridos[i]) errorSintactico();
+
         agregarNodo(raiz, actual);
     }
     return raiz;
@@ -283,38 +326,35 @@ Nodo *procesarFigura() {
 // F principal
 
 void procesarTokens() {
+    // En nuestro LP, el primer token DEBE ser la palabra clave LIENZO
+    match(TOKEN_PALABRA_CLAVE);         
 
-    match(TOKEN_PALABRA_CLAVE); // En nuestro LP, el primer token DEBE ser la palabra clave LIENZO
-    
-    if(strcmp(actual.valor.cadena, "LIENZO") == 0) {
-            
-        // Las raices siempre seran palabras claves o figuras
+    // Esta garantizado que siguiente esta inicializado en este punto
+    if(siguiente.tipo == TOKEN_PALABRA_CLAVE) {
         Nodo *raiz = procesarPalabraClave(); 
         agregarRaiz(arboles, verificarRestricciones(raiz));
         actual = getNextToken();
 
-        for(tamanio; actual.tipo != TOKEN_EOF; tamanio++) {
-        
-            switch (actual.tipo)
-            { 
-            case TOKEN_FIGURA:
-                Nodo *raiz = procesarFigura();  
-                agregarRaiz(arboles, verificarRestricciones(raiz));
-                actual = getNextToken();
-                break;
+    } else {
+        Nodo *raiz = agregarLienzoDefault();
+        agregarRaiz(arboles, raiz);
+        actual = siguiente;
 
-            default:
-                errorSintactico(); // El token recibido no corresponde al comienzo de un constructo
-                break;
-            }
-        }
     }
 
-/* Falta resolver:
-    - Arreglo estatico con comportamiento dinamico para aumentar su tamaño: Ver puntero a puntero (**)
-    - Valores default para lienzo
-    - Reemplazar arbol con raiz
-    -
- */
-    
+    for(tamanio; actual.tipo != TOKEN_EOF; tamanio++) {
+        
+        switch (actual.tipo)
+        { 
+        case TOKEN_FIGURA:
+            Nodo *raiz = procesarFigura();  
+            agregarRaiz(arboles, verificarRestricciones(raiz));
+            actual = getNextToken();
+            break;
+
+        default:
+            errorSintactico(); // El token recibido no corresponde al comienzo de un constructo
+            break;
+        }
+    }
 }
