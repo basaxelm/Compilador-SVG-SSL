@@ -1,0 +1,59 @@
+digraph SVGrafica {
+    rankdir=TB;
+    nodesep=0.5;
+    ranksep=0.7;
+    node [shape=box, style="filled", fontname="Helvetica"];
+    
+    // Definición de nodos
+    Principal [label="main.c"];
+    
+    // Archivos de cabecera
+    AnalizadorSintacticoH [label="AnalizadorSintactico.h"];
+    GeneradorDeCodigoH [label="GeneradorDeCodigo.h"];
+    AnalizadorLexicoH [label="AnalizadorLexico.h"];
+    AnalizadorSemanticoH [label="AnalizadorSemantico.h"];
+    ManejadorDeErroresH [label="ManejadorDeErrores.h"];
+    DefinicionesDeTokens [label="DefinicionesDeTokens.h"];
+    TablaDeSimbolosH [label="TablaDeSimbolos.h"];
+    EmisorSVGH [label="EmisorSVG.h"];
+    
+    // Archivos de implementación
+    AnalizadorSintactico [label="AnalizadorSintactico.c"];
+    GeneradorDeCodigo [label="GeneradorDeCodigo.c"];
+    AnalizadorLexico [label="AnalizadorLexico.c"];
+    AnalizadorSemantico [label="AnalizadorSemantico.c"];
+    ManejadorDeErrores [label="ManejadorDeErrores.c"];
+    TablaDeSimbolos [label="TablaDeSimbolos.c"];
+    EmisorSVG [label="EmisorSVG.c"];
+    
+    // Definición de relaciones
+    Principal -> {AnalizadorSintacticoH} [label="importa"];
+    
+    AnalizadorSintacticoH -> AnalizadorSintactico [label="implementa"];
+    AnalizadorSintactico -> {AnalizadorLexicoH AnalizadorSemanticoH ManejadorDeErroresH GeneradorDeCodigoH} [label="importa"];
+    
+    AnalizadorLexicoH -> AnalizadorLexico [label="implementa"];
+    AnalizadorLexico -> DefinicionesDeTokens [label="importa"];
+    
+    AnalizadorSemanticoH -> AnalizadorSemantico [label="implementa"];
+    AnalizadorSemantico -> TablaDeSimbolosH [label="importa"];
+    
+    TablaDeSimbolosH -> TablaDeSimbolos [label="implementa"];
+    
+    ManejadorDeErroresH -> ManejadorDeErrores [label="implementa"];
+    
+    GeneradorDeCodigoH -> GeneradorDeCodigo [label="implementa"];
+    GeneradorDeCodigo -> EmisorSVGH [label="importa"];
+    
+    EmisorSVGH -> EmisorSVG [label="implementa"];
+    
+    // Definición de rangos para ordenar los nodos
+    { rank = source; Principal; }
+    { rank = same; AnalizadorSintacticoH; }
+    { rank = same; AnalizadorLexicoH; AnalizadorSemanticoH; GeneradorDeCodigoH; ManejadorDeErroresH;  }
+    { rank = same; DefinicionesDeTokens; TablaDeSimbolosH; EmisorSVGH; }
+    { rank = same; AnalizadorSintactico; }
+    { rank = same; GeneradorDeCodigo; }
+    { rank = same; AnalizadorLexico; AnalizadorSemantico; ManejadorDeErrores; }
+    { rank = sink; TablaDeSimbolos; EmisorSVG; }
+}
