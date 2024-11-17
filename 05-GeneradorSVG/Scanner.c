@@ -13,12 +13,12 @@ typedef struct {
 
 // Tabla de tokens para bsearch (ordenada alfabeticamente)
 static const TablaTokens tablaTokens[] = {
-    {"C", TOKEN_FIGURA},
-    {"E", TOKEN_FIGURA},
-    {"L", TOKEN_FIGURA},
+    {"C", TOKEN_FIGURA_CIRCULO},
+    {"E", TOKEN_FIGURA_ELIPSE},
+    {"L", TOKEN_FIGURA_LINEA},
     {"LIENZO", TOKEN_PALABRA_CLAVE}, // Como en la visión mencionamos que nos orientaremos a que todo este en español, cambio de VIEWPORT -> LIENZO (Revisar especificación)
-    {"R", TOKEN_FIGURA},
-    {"T", TOKEN_FIGURA},
+    {"R", TOKEN_FIGURA_RECTANGULO},
+    {"T", TOKEN_FIGURA_TEXTO},
     {"amarillo", TOKEN_COLOR},
     {"azul", TOKEN_COLOR},
     {"blanco", TOKEN_COLOR},
@@ -31,6 +31,19 @@ static const TablaTokens tablaTokens[] = {
     {"verde", TOKEN_COLOR}
 };
 
+//Prototipos
+static int compararTokens(const void* a, const void* b);
+static void leerSiguienteCaracter(void);
+//static int obtenerLineaActual(void);
+static Token leerErrorLexema(void); 
+//static int obtenerColumnaActual(void);
+//void retroceder(void);
+static void ignorarEspacios(void);
+static void ignorarComentarios(void);
+static Token leerNumero(void);
+//Token leerIdentificador(void);
+static Token leerLiteralTexto(void);
+//static void imprimirToken(Token token);
 
 // Variables para la linea y columna actuales
 static char caracterActual;
@@ -54,13 +67,13 @@ static int compararTokens(const void* a, const void* b) {
 }
 
 // Funciones para obtener la linea y columna actual
-int obtenerLineaActual(void) {
+/*int obtenerLineaActual(void) {
     return lineaActual;
 }
 
 int obtenerColumnaActual(void) {
     return columnaActual;
-}
+}*/
 
 // Función para leerSiguienteCaracter, y no tener puro getchar
 static void leerSiguienteCaracter(void) {
@@ -84,10 +97,10 @@ Token verSiguienteTokenSinConsumir(void) {
 }
 
 // Función para retroceder un carácter. PD: quizas sirva para el parser.
-static void retroceder(void) {
+/*static void retroceder(void) {
     ungetc(caracterActual, stdin);
     columnaActual--;
-}
+}*/
 
 // Función para ignorar espacios en blanco
 static void ignorarEspacios(void) {
@@ -290,6 +303,7 @@ Token getNextToken(void) {
         
          // Carácter no reconocido: manejar como lexema inválido
         token = leerErrorLexema();
+        printf("ERROR LEXICO, token no valido pa");
         return token;
     }
 }
@@ -303,7 +317,7 @@ void inicializarScanner(void) {
 }
 
 // Función auxiliar para imprimir tokens
-void imprimirToken(Token token) {
+/*void imprimirToken(Token token) {
     printf("Token en linea %d, columna %d: ", token.linea, token.columna);
 
     switch(token.tipo) {
@@ -337,10 +351,9 @@ void imprimirToken(Token token) {
         default:
             printf("TOKEN DESCONOCIDO\n");
     }
-}
-
+}*/
 // NOTA: Hay q borrar el main, el scanner no es el archivo principal, es un módulo aparte
-int main(void) { 
+/*int main(void) { 
     inicializarScanner();
 
     // Leer tokens hasta encontrar EOF
@@ -359,4 +372,4 @@ int main(void) {
     } while (token.tipo != TOKEN_EOF);
 
     return 0;
-}
+}*/
