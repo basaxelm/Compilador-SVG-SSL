@@ -1,29 +1,7 @@
 # SVGRÁFICA
 
 ## Visión del Lenguaje:
-Este lenguaje ha sido diseñado como una versión reducida de SVG, con el objetivo de proporcionar una herramienta accesible y fácil de aprender para crear gráficos vectoriales. Aunque SVG en su totalidad ofrece una gran variedad de atributos y funcionalidades avanzadas, hemos optado por simplificar el conjunto de características, limitando los atributos disponibles a aquellos más esenciales y comunes.
-
-Si bien esta simplificación implica una pérdida de expresividad y funcionalidad en comparación con el estándar completo de SVG, creemos que dicha reducción es beneficiosa para los usuarios que no requieren la complejidad total del formato original. Al reducir el número de atributos y opciones, se logra un lenguaje más fácil de aprender y usar, lo que permite a los usuarios centrarse en la creación de gráficos sin la sobrecarga de características innecesarias. Siendo util como una herramienta introductoria, ofreciendo una visión rápida y clara de lo que se puede lograr con SVG, sin la complejidad asociada con el formato completo. A continuación, se detallan los aspectos clave de esta visión:
-
-- Nivel de complejidad de Uso:
-El lenguaje debe ser fácil de aprender y entender. Cualquier usuario con conocimientos básicos de geometría y colores debe poder utilizarlo sin complicaciones.
-La sintaxis debe ser clara y concisa. Por ejemplo, el uso de palabras clave como "R" para rectángulo o "C" para círculo permite que el lenguaje sea intuitivo, minimizando la necesidad de recordar palabras largas y complejas. 
-
-- Modularidad:
-Si bien el lenguaje inicialmente soportará formas básicas como rectángulos, círculos, elipses y líneas, debe ser lo suficientemente modular para que en el futuro se puedan agregar más figuras y atributos, como polígonos.
-El diseño modular del lenguaje permitirá que nuevos tipos de figuras y propiedades se añadan con un mínimo esfuerzo, manteniendo la estructura original.
-
-- Claridad y Robustez:
-El lenguaje debe tener un comportamiento predecible. Los usuarios deben saber exactamente qué esperar de cada comando que ingresen.
-Debe manejar errores de manera robusta, informando al usuario cuando se ingresan comandos o atributos incorrectos, sin causar fallos en la ejecución.
-Para mejorar la robustez, se han definido mecanismos de verificación de sintaxis que alertan sobre entradas inválidas, al mismo tiempo que se ignoran errores menores, como espacios en blanco adicionales. El lenguaje informa al usuario de manera clara sobre cualquier error importante, permitiendo que este pueda corregirlo sin problemas.
-
-- Comentarios
-El lenguaje soporta comentarios, que permiten a los usuarios agregar notas o explicaciones en el código sin afectar la ejecución. Existen comentarios de una sola linea (se inician con `#`), útil para anotaciones breves o aclaraciones puntuales, y comentarios de multiples lineas (se inician y finalizan con `##`), permitiendo escribir comentarios más extensos o descripciones detalladas.
-
-- Simplicidad: 
-Este lenguaje ha sido desarrollado como una versión simplificada y accesible del estándar SVG, permitiendo a los usuarios crear gráficos vectoriales con una sintaxis clara y directa. Esta reducción permite un aprendizaje más rápido y una experiencia de uso más directa, evitando la sobrecarga de información innecesaria.
-En resumen, el lenguaje prioriza la usabilidad y simplicidad, manteniendo un enfoque minimalista que lo hace ideal para quienes desean crear gráficos básicos sin lidiar con la complejidad completa de SVG.
+SVGRÁFICA es un lenguaje de programación en español diseñado como una versión simplificada de SVG, enfocado en la creación de gráficos vectoriales básicos. Su sintaxis intuitiva y completamente en español facilita la creación de formas geométricas como rectángulos, círculos, elipses y líneas, con una curva de aprendizaje mínima. El lenguaje prioriza la simplicidad y claridad, permitiendo el uso de comentarios de una o múltiples líneas, mientras mantiene una estructura modular que facilita futuras expansiones. Su diseño robusto proporciona mensajes de error claros y un comportamiento predecible, perfecto para quienes quieren hacer gráficos simples sin complicarse con el SVG estándar.
 
 ---
 
@@ -50,6 +28,7 @@ El léxico del lenguaje define los tokens que se aceptarán en las entradas. Cad
   -  *literal-texto*
   -  *color*
   -  *delimitador*
+  -  *unidad*
   -  *palabra-clave*
  
 En conjunto, estos tokens forman la base del lenguaje, permitiendo una construcción clara y estructurada de instrucciones para generar gráficos SVG de manera intuitiva. A continuación se presentan los tokens utilizando expresiones regulares:
@@ -107,8 +86,15 @@ Las palabras clave son términos especiales en nuestro lenguaje, como 'LIENZO', 
     ```regex
     (LIENZO)
     ```
-7. COMENTARIOS
-El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en la fase de análisis léxico. Los comentarios pueden ser de una sola línea o de múltiples líneas:
+7. UNIDAD
+Esta unidad se aplicará a todas las dimensiones del programa: tanto al tamaño del lienzo como a todas las medidas de las figuras (posiciones, tamaños, radios, etc.)
+
+    Regex para unidades:
+    ```regex
+    (cm|in|porc|px)
+    ```
+8.  COMENTARIOS
+El lenguaje soporta comentarios, que no son tokens activos, pero se ignoran en la fase de análisis léxico. Los comentarios pueden ser de una sola línea o de múltiples líneas:
    - Comentarios de una sola línea: Comienzan con # y terminan al final de la línea:
     
         Regex para comentarios de una sola línea:
@@ -125,16 +111,16 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
 
 ## Especificación del nivel Sintáctico mediante BNF
 ```C
-<unidad-de-traduccion> ::= <lienzo> [opt] <figura>*
+<unidad-de-traduccion> ::= [opt <lienzo>] <figura>*
 
-<lienzo>  ::= "LIENZO" <ancho> <alto> "."
+<lienzo>  ::= "LIENZO" <ancho> <alto> <unidad> "."
 <figura> ::= <rectangulo> "."| <circulo> "."| <elipse> "."| <linea> "."| <texto> "."
 
-<rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> 
-<circulo> ::= "C" <coordenada> <coordenada> <radio> <color> 
-<elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> 
-<linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> 
-<texto> ::= "T" <coordenada> <coordenada> <tamaño> <color> "\""<contenido>"\"" 
+<rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> [opt <color>] 
+<circulo> ::= "C" <coordenada> <coordenada> <radio> [opt <color>] 
+<elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> [opt <color>] 
+<linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> [opt <grosor>] [opt <color>] 
+<texto> ::= "T" <coordenada> <coordenada> [opt <tamaño>] [opt <color>] "\""<contenido>"\"" 
 
 <coordenada> ::= <numero>
 <ancho> ::= <numero>
@@ -142,11 +128,12 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
 <radio> ::= <numero>
 <radioX> ::= <numero>
 <radioY> ::= <numero>
-<grosor> ::= <numero> | ε
-<tamaño> ::= <numero> | ε
+<grosor> ::= <numero>
+<tamaño> ::= <numero>
 <numero> ::= <digito> | <digito> <numero>
 <dígito> ::= "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9"
-<color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco" | ε
+<color> ::= "rojo" | "verde" | "azul" | "amarillo" | "negro" | "blanco"
+<unidad> ::= "cm" | "in" | "porc" | "px"
 <contenido> ::= <simbolo> | <contenido> <simbolo>
 <simbolo> ::= "a" | "b" | "c" | ... | "z" | "A" | "B" | "C" | ... | "Z" |  "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "_" | ...
 
@@ -154,7 +141,7 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
 
 ---
 
-## Especificación del nivel semántico mediante LN:
+## Especificación del nivel Semántico mediante LN:
 
 1. Constructo Unidad de traducción
    
@@ -163,14 +150,13 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
     <unidad-de-traduccion> ::= <lienzo> [opt] <figura>*
    ```
    Especificación del comportamiento:
-    - El primer paso en la unidad de traducción es la inicialización del lienzo, lo que permite un contexto en el cual las figuras serán dibujadas.
-    - En ausencia de una declaración explícita, el sistema aplica dimensiones predeterminadas al lienzo, garantizando que siempre haya un área de dibujo.
-    - Después de la definición del lienzo, se puede procesar cualquier cantidad de figuras en secuencia. Cada figura será interpretada dentro del contexto del lienzo definido anteriormente. El sistema acepta una secuencia vacía de figuras (es decir, solo el lienzo) sin errores.
+    - Representa el programa completo que será traducido a SVG.
+    - Si se especifica un lienzo (LIENZO), define las dimensiones del área de dibujo.
+    - Si no se especifica un lienzo, se utilizan dimensiones predeterminadas (en este caso uno con dimensiones default de 200x200).
     - Cada figura dentro de la unidad de traducción se renderiza en el orden en que aparece, permitiendo superposición de elementos gráficos.
   
     Restricciones Semánticas:
-    - Todas las figuras deben tener sus coordenadas dentro de los límites del lienzo especificado.
-    - Si se inicializa el lienzo, la unidad de traducción debe contener exactamente una sola definición de LIENZO y debe estar declarada antes de dibujar cualquier otra figura. 
+    - Todas las figuras deben estar completamente dentro de los límites del lienzo definido. 
 
 2. Constructo Lienzo
    
@@ -179,10 +165,11 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
     <lienzo>  ::= "LIENZO" <ancho> <alto> "."
    ```
    Especificación del comportamiento:
-    - Se define el área donde se podrán dibujar las figuras. Se debe crear un lienzo con las dimensiones indicadas en ```ancho``` y ```alto```.
+    - Define las dimensiones del lienzo donde se dibujarán las figuras.
+    - Las dimensiones del lienzo se establecen con el ancho (```<ancho>```) y alto (```<alto>```) especificados.
    
    Restricciones Semánticas:
-    - Las dimensiones del lienzo deben ser apropiadas para el dispositivo o medio de visualización previsto.
+    - N/A
 
 3. Estructura Figura
    
@@ -191,10 +178,11 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
    <figura> ::= <rectangulo> "."| <circulo> "."| <elipse> "."| <linea> "."| <texto> "."
    ```
    Especificación del comportamiento:
-   - Este constructo representa las diferentes figuras que se pueden dibujar en el lienzo. Dependiendo del tipo de figura, se seleccionará el formato adecuado para las coordenadas, dimensiones, color y otros atributos puntuales para el tipo de figura.
+   - Cada figura representa un elemento gráfico que se dibujará en el lienzo. 
+   - El punto (```.```) indica el final de la definición de una figura.
     
    Restricciones Semánticas:
-   - Solo figuras definidas correctamente pueden ser dibujadas. Esto incluye las especificaciones correctas de coordenadas, dimensiones y color, de acuerdo con el tipo de figura
+   - Cada figura se rellena con el ```<color>``` especificado; si no se proporciona, el color predeterminado es negro.
   
 4. Estructura Rectangulo
    
@@ -203,13 +191,12 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
     <rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> <color> 
     ```
     Especificación del Comportamiento:
-    - La instrucción R dibuja un rectángulo con las coordenadas iniciales, ancho, alto y color especificado.
+    - Dibuja un rectángulo con las coordenadas iniciales (x, y), donde ```x``` es la primera coordenada e ```y``` es la segunda.
     - Las coordenadas iniciales determinan la esquina superior izquierda del rectángulo.
-    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
+    - El rectángulo tiene un ancho de ```<ancho>``` y una altura de ```<alto>```
 
     Restricciones Semánticas:
-    - Las coordenadas del rectángulo junto con su ancho y alto deben asegurar que la figura no se extienda fuera de los límites del lienzo.
-    - Los atributos solo pueden ser agregados si no han sido completados previamente.
+    - N/A
 
 5. Estructura Circulo
    
@@ -218,12 +205,11 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
     <circulo> ::= "C" <coordenada> <coordenada> <radio> <color> 
    ```
     Especificación del comportamiento:
-    - Dibuja un círculo con las coordenadas dadas como centro del círculo, el radio especificado, y el color elegido.
-    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
+    - Dibuja un círculo con las coordenadas dadas (x, y) como centro del círculo, con ```x``` como la primera ```<coordenada>``` e ```y``` como la segunda.
+    - El círculo tiene un radio radio de ```<radio>```.
 
     Restricciones Semánticas:
-    - Los atributos solo pueden ser agregados si no han sido completados previamente.
-    - El centro del círculo y su radio deben garantizar que toda la figura esté dentro de los límites del lienzo.
+    - N/A
 
 6. Estructura Elipse
    
@@ -232,12 +218,11 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
     <elipse> ::= "E" <coordenada> <coordenada> <radioX> <radioY> <color> 
    ```
     Especificación del comportamiento:
-    - Dibuja una elipse con los radios especificados (radioX y radioY) a partir de un centro dado por las coordenadas.
-    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
+    - Dibuja una elipse en el lienzo y el centro de la elipse está en las coordenadas (x, y), donde ```x``` es la primera ```<coordenada>``` e ```y``` es la segunda.
+    - La elipse tiene un radio horizontal de ```<radioX>``` y un radio vertical de ```<radioY>```.
 
     Restricciones Semánticas:
-    - Los atributos solo pueden ser agregados si no han sido completados previamente.
-    - El centro de la elipse y sus radios deben garantizar que toda la figura esté dentro de los límites del lienzo.
+    - N/A
 
 7. Estructura Linea
    
@@ -246,12 +231,10 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
     <linea> ::= "L" <coordenada> <coordenada> <coordenada> <coordenada> <grosor> <color> 
    ```
    Especificación del comportamiento:
-    - Dibuja una línea desde el primer par de coordenadas como inicio hasta el segundo par como final de la linea, con el grosor y color especificados.
-    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
+    - Dibuja una línea que comienza en el punto (x1, y1) y termina en el punto (x2, y2), con ```x1```, ```y1```, ```x2```, ```y2``` como las cuatro ```<coordenada>``` en orden.
 
    Restricciones Semánticas:
-    - Las coordenadas de los puntos de inicio y fin deben garantizar que toda la línea esté dentro de los límites del lienzo.
-    - Los atributos solo pueden ser agregados si no han sido completados previamente.
+    - El grosor de la línea es ```<grosor>```; si no se proporciona, el valor predeterminado es 1.
 
 8. Estructura Texto
    
@@ -260,13 +243,12 @@ El lenguaje soporta comentarios, que no son tokens activos, pero se eliminan en 
     <texto> ::= "T" <coordenada> <coordenada> <tamaño> <color> <contenido> 
    ```
     Especificación del comportamiento:
-    - Dibuja un texto en la posición especificada según las coordenadas, un tamaño de letra, un color dado, y con el contenido proporcionado.
-    - En caso de no especificarse un tamaño, se aplicará el tamaño por defecto "20".
-    - En caso de no especificarse un color, se aplicará el color por defecto "negro".
+    - Dibuja un texto en las coordenadas (x, y), con ```x``` como la primera ```<coordenada>``` e ```y``` como la segunda. 
+    - El tamaño de la fuente es ```<tamaño>```; si no se proporciona, el tamaño predeterminado es 20.
+    - El contenido del texto es ```<contenido>```, que se encierra entre comillas dobles.
 
     Restricciones Semánticas:
-    - Los atributos solo pueden ser agregados si no han sido completados previamente.
-    - Las coordenadas iniciales deben garantizar que el texto comience dentro de los límites del lienzo.
+    - N/A
 
 ---
 
@@ -320,7 +302,7 @@ El formato para crear una línea es ```L x1 y1 x2 y2 color grosor .```.
 ### 5. Crear un texto
 El formato para crear un texto es ```T x y tamaño color contenido .```.
 
-#### Entrada: ```T 50 50 30 verde 'hola mundo' .```
+#### Entrada: ```T 50 50 30 verde "hola mundo" .```
 #### Salida: 
 ```xml
 <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">
@@ -344,7 +326,7 @@ El formato para crear un texto es ```T x y tamaño color contenido .```.
 #### 5.2 Tamaño por defecto
   Al utilizar texto, si no se especifica un tamaño, el sistema asigna el tamaño 20 por defecto.
 
-  #### Entrada: ```T 50 50 verde 'hola mundo' .```
+  #### Entrada: ```T 50 50 verde "hola mundo" .```
   #### Salida:
   ```xml
   <svg width="200" height="200" xmlns="http://www.w3.org/2000/svg">

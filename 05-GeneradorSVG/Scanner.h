@@ -6,7 +6,11 @@
 
 // Enumeración de tipos de tokens
 typedef enum {
-    TOKEN_FIGURA,
+    TOKEN_FIGURA_CIRCULO,
+    TOKEN_FIGURA_ELIPSE,
+    TOKEN_FIGURA_LINEA,
+    TOKEN_FIGURA_RECTANGULO,
+    TOKEN_FIGURA_TEXTO,
     TOKEN_CONSTANTE,
     TOKEN_COLOR,
     TOKEN_DELIMITADOR,
@@ -31,21 +35,9 @@ typedef struct {
     int columna;
 } Token;
 
-static int compararTokens(const void* a, const void* b);
-int obtenerLineaActual(void);
-static Token leerErrorLexema(void); 
-int obtenerColumnaActual(void);
-static void leerSiguienteCaracter(void);
 Token verSiguienteTokenSinConsumir(void);
-static void retroceder(void);
-static void ignorarEspacios(void);
-static void ignorarComentarios(void);
-static Token leerNumero(void);
-static Token leerIdentificador(void);
-static Token leerLiteralTexto(void);
 Token getNextToken(void);
 void inicializarScanner(void);
-void imprimirToken(Token token);
 
 
 #endif
