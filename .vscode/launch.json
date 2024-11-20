@@ -8,8 +8,8 @@
       "args": [],
       "stopAtEntry": false,
       "externalConsole": true,
-      "cwd": "c:/Users/martin/Documents/UTN/SSL/TP1/24-052-04/04-Histograma",
-      "program": "c:/Users/martin/Documents/UTN/SSL/TP1/24-052-04/04-Histograma/build/Debug/outDebug",
+      "cwd": "c:/ssl2024/24-052-04",
+      "program": "c:/ssl2024/24-052-04/build/Debug/outDebug",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [
