@@ -1,0 +1,22 @@
+
+
+LIENZO 1000 400 px .
+R 0 0 600 400 blanco.
+R 500 250 100 100.
+E 500 100 40                 50            verde.
+
+L 1001 230 450 30 .  ##ignorarsda
+asdasd##
+
+C 200 200 40 amarillo.
+
+T 100 100 rojo "sadasdsa" . ##sadasdsa
+
+
+##
+
+#33
+
+
+
+R 34 34 34 10  azul .

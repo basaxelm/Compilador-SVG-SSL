@@ -1,0 +1,61 @@
+#include "SemanticoNuevo.h"
+
+int lienzoAnchoMaxAdmisible = TAMANIO_LIENZO_ANCHO_MAX;
+int lienzoAltoMaxAdmisible = TAMANIO_LIENZO_ALTO_MAX;
+
+void verificarDimensionesLienzo(int x, int y) {
+    if (x > lienzoAnchoMaxAdmisible) {
+        errorSemantico("El ancho del lienzo supera el máximo admisible ");
+    }
+    if (y > lienzoAltoMaxAdmisible) {
+        errorSemantico("El alto del lienzo supera el máximo admisible ");
+    }
+}
+
+void checkInsideCanvas(int x, int y, int anchoLienzo, int altoLienzo){
+    if(x < 0 || x > anchoLienzo){
+        errorSemantico("La coordenada X de la figura se encuentra por fuera del lienzo definido ");
+    }
+    if(y<0 || y>altoLienzo){
+        errorSemantico("La coordenada y de la figura se encuentra por fuera del lienzo definido ");
+    }
+}
+
+void analizarDimensionesRectangulo(int x, int y, int ancho, int alto, int anchoLienzo, int altoLienzo){
+
+     if(x + ancho > anchoLienzo){
+        errorSemantico("El ancho definido hace que el rectángulo salga del lienzo ");
+    }
+
+    if (y + alto > altoLienzo){
+        errorSemantico("El alto definido hace que el rectángulo salga del lienzo ");
+    }
+}
+
+void analizarDimensionesCirculo(int cx, int cy, int radio, int anchoLienzo, int altoLienzo){
+
+    if (cx + radio > anchoLienzo || cy + radio > altoLienzo ||
+        cx - radio < 0 || cy - radio < 0){
+        errorSemantico("El radio definido hace que el círculo salga del lienzo ");
+    }
+}
+
+void analizarDimensionesElipse(int cx, int cy, int rx, int ry, int anchoLienzo, int altoLienzo){
+
+    if (cx + rx > anchoLienzo || cx - rx < 0){
+        errorSemantico("El radio del eje X de la elipse sale de los limites del lienzo definido ");
+    }
+
+    if (cy + ry > altoLienzo || cy - ry < 0){
+        errorSemantico("El radio en el eje Y de la elipse sale de los limites del lienzo definido ");
+    }
+}
+
+void analizarDimensionesLinea(int x2, int y2, int anchoLienzo, int altoLienzo){
+    if(x2 < 0 || x2 > anchoLienzo){
+        errorSemantico("La coordenada X2 de la figura se encuentra por fuera del lienzo definido ");
+    }
+    if(y2<0 || y2>altoLienzo){
+        errorSemantico("La coordenada y2 de la figura se encuentra por fuera del lienzo definido ");
+    }
+}
