@@ -1,6 +1,7 @@
 #ifndef SCANNER_H
 #define SCANNER_H
 
+#include "ManejadorDeErrores.h"
 // Tamaño máximo del lexema
 #define MAX_LONG_LEXEMA 100
 

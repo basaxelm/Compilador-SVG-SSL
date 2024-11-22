@@ -61,6 +61,8 @@
     "stdio.h": "c",
     "valorespordefecto.h": "c",
     "manejadordeerrores.h": "c",
-    "stdlib.h": "c"
+    "stdlib.h": "c",
+    "string.h": "c",
+    "generadordecodigonuevo.h": "c"
   }
 }

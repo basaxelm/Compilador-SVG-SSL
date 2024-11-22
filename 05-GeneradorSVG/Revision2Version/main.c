@@ -7,9 +7,8 @@ int main(void) {
     int ancho, alto;
     char unidad[50];
     Figura * figuras = UnidadDeTraduccion(&ancho, &alto, unidad);
-
+    verificarErroresSemanticos();
     generarCodigoSvg(figuras, ancho, alto, unidad);
-
     liberarFigura(figuras);
 
     return 0;

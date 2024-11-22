@@ -45,6 +45,10 @@ static Token leerNumero(void);
 static Token leerLiteralTexto(void);
 //static void imprimirToken(Token token);
 
+//funciones para el lexema dinamico
+void verificarCapacidadLexema(char** p);
+void reiniciarLexema(void);
+
 // Variables para la linea y columna actuales
 static char caracterActual;
 static int lineaActual = 1;
@@ -55,7 +59,12 @@ static Token tokenVistaPrevia;
 static int fueEspiado = 0;
 
 // Buffer para lexemas
-static char lexema[MAX_LONG_LEXEMA];
+//static char lexema[MAX_LONG_LEXEMA];
+
+static char* lexema = NULL;
+static int capacidad_lexema = MAX_LONG_LEXEMA;
+
+
 
 // Función de comparación para bsearch
 // La función bsearch es una función genérica que no sabe previamente el tipo de datos en el arreglo que va a buscar. 
@@ -138,12 +147,15 @@ static void ignorarComentarios(void) {
 // Función para leer un número
 static Token leerNumero(void) {
     Token token;
+    // Inicializar el lexema con la capacidad inicial
+    //lexema = malloc(capacidad_lexema);
     char* p = lexema; // Con el puntero es más fácil recorrer el char y para no perder la referencia al comienzo de lexema
     
     token.linea = lineaActual;
     token.columna = columnaActual;
 
     while (isdigit(caracterActual)) {
+        verificarCapacidadLexema(&p);
         *p++ = caracterActual;
         leerSiguienteCaracter();
     }
@@ -158,6 +170,7 @@ static Token leerNumero(void) {
     } else {
         // Si no es un delimitador válido, seguir leyendo el lexema inválido
         while (!isspace(caracterActual) && caracterActual != '.' && caracterActual != EOF && caracterActual != '#') {
+            verificarCapacidadLexema(&p);
             *p++ = caracterActual;
             leerSiguienteCaracter();
         }
@@ -169,6 +182,7 @@ static Token leerNumero(void) {
         token.columna = columnaActual;
     }
     
+    reiniciarLexema();
     return token;
 }
 
@@ -178,12 +192,14 @@ static Token leerNumero(void) {
 //static Token leerIdentificador(void) {
 static Token leerTokenDeTabla(void) {
     Token token;
+    //lexema = malloc(capacidad_lexema);
     char* p = lexema;
     
     token.linea = lineaActual;
     token.columna = columnaActual;
 
     while (isalpha(caracterActual) || caracterActual == '_' || isdigit(caracterActual)) { // Solo letras porque quitamos el identificador que existia para la funcionalidad "referencia - @identificador"
+        verificarCapacidadLexema(&p);
         *p++ = caracterActual;
         leerSiguienteCaracter();
     }
@@ -200,17 +216,19 @@ static Token leerTokenDeTabla(void) {
     
     token.valor.cadena = strdup(lexema); //No estoy seguro si el valor de una palabra reservada es un string. Creo q el profe habia mencionado q el valor era un valor representativo o que era el nombre de la variable en sí, nose
     
-
+    reiniciarLexema();
     return token;
 }
 
 // Función para leer un literal de texto
 static Token leerLiteralTexto(void) {
     Token token;
+    //lexema = malloc(capacidad_lexema);
     char* p = lexema;
     
     leerSiguienteCaracter(); // Saltar comilla inicial
     while (caracterActual != '"' && caracterActual != EOF) {
+        verificarCapacidadLexema(&p);
         *p++ = caracterActual;
         leerSiguienteCaracter();
     }
@@ -228,12 +246,14 @@ static Token leerLiteralTexto(void) {
     token.linea = lineaActual;
     token.columna = columnaActual;
     
+    reiniciarLexema();
     return token;
 }
 // Función para leer un lexema inválido completo
 // Esto lo surgió debido a que si tenemos $$azul, me retornaría TOKEN_ERROR, TOKEN_ERROR, TOKEN_COLOR. Pero todo el lexema es un error y no tiene q tratarse de manera independiente
 static Token leerErrorLexema(void) {
     Token token;
+    //lexema = malloc(capacidad_lexema);
     char* p = lexema;
 
     token.linea = lineaActual;
@@ -242,6 +262,7 @@ static Token leerErrorLexema(void) {
     // Comenzamos a capturar el lexema inválido
     while (!isspace(caracterActual) && caracterActual != '.' && caracterActual != '#' && 
            caracterActual != '"' && caracterActual != EOF) {
+        verificarCapacidadLexema(&p);
         *p++ = caracterActual;
         leerSiguienteCaracter();
     }
@@ -251,6 +272,7 @@ static Token leerErrorLexema(void) {
     token.tipo = TOKEN_ERROR;
     token.valor.cadena = strdup(lexema); // Almacenar el lexema inválido
 
+    reiniciarLexema();
     return token;
 }
 
@@ -303,7 +325,7 @@ Token getNextToken(void) {
         
          // Carácter no reconocido: manejar como lexema inválido
         token = leerErrorLexema();
-        printf("ERROR LEXICO, token no valido pa");
+        errorLexico("Caracter ingresado no valido");
         return token;
     }
 }
@@ -313,6 +335,7 @@ void inicializarScanner(void) {
     lineaActual = 1;
     columnaActual = 0;
     fueEspiado = 0;
+    lexema = malloc(capacidad_lexema);
     leerSiguienteCaracter();
 }
 
@@ -373,3 +396,26 @@ void inicializarScanner(void) {
 
     return 0;
 }*/
+
+
+
+
+
+
+
+
+
+void verificarCapacidadLexema(char** p) {
+    if (*p - lexema >= capacidad_lexema) {
+        capacidad_lexema += 50;
+        lexema = realloc(lexema, capacidad_lexema);
+        *p = lexema + (*p - lexema);
+    }
+}
+
+void reiniciarLexema() {
+    free(lexema);
+    lexema = NULL;
+    capacidad_lexema = 100;
+    lexema = malloc(capacidad_lexema);
+}
