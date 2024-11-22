@@ -35,7 +35,7 @@ Token tokenActual;
 // <unidad-de-traduccion> ::= [opt <lienzo>] <figura>*
 Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { //Estan como punteros xq estan en el main
     inicializarScanner();
-    tokenActual = getNextToken();
+    tokenActual = verSiguienteTokenSinConsumir();
 
     if (tokenActual.tipo == TOKEN_ERROR) {
         printf("Error lexico pa\n");
@@ -44,6 +44,7 @@ Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { /
     if (tokenActual.tipo == TOKEN_PALABRA_CLAVE && strcmp(tokenActual.valor.cadena, "LIENZO") == 0) { //Le agregue que sea == "LIENZO" xq se rompería a futuro si agregamos otra palabra clave. Y en nuestra especificación decimos "...mientras mantiene una estructura modular que facilita futuras expansiones"
         Lienzo();
         verificarDimensionesLienzo(lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+        tokenActual = verSiguienteTokenSinConsumir();
     }
 
     Figura* listaFiguras = Figuras();
@@ -56,30 +57,25 @@ Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { /
     return listaFiguras;
 }
 
-// <lienzo> ::= "LIENZO" <ancho> <alto> "."
+// <lienzo> ::= "LIENZO" <ancho> <alto> <unidad> "."
 static void Lienzo() {
-    //<lienzo>
+
+    //"LIENZO"
     Match(TOKEN_PALABRA_CLAVE);
 
     //<ancho>
-    if (tokenActual.tipo != TOKEN_CONSTANTE)
-        errorSintactico("Se esperaba una constante para el ancho del lienzo");
+    Match(TOKEN_CONSTANTE);
     lienzoAnchoPorDefecto = tokenActual.valor.entero;
 
     //<alto>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE)
-        errorSintactico("Se esperaba una constante para el alto del lienzo");
+    Match(TOKEN_CONSTANTE);
     lienzoAltoPorDefecto = tokenActual.valor.entero;
 
     //<unidad>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_UNIDAD)
-        errorSintactico("Se esperaba una unidad válida");
+    Match(TOKEN_UNIDAD);
     unidadPorDefecto = tokenActual.valor.cadena;
 
     //.
-    tokenActual = getNextToken();
     Match(TOKEN_DELIMITADOR);
 }
 
@@ -100,6 +96,7 @@ static Figura* Figuras() {
             figuraActual->siguiente = nuevaFigura;
             figuraActual = nuevaFigura;
         }
+        tokenActual = verSiguienteTokenSinConsumir();
     }
 
     return primeraFigura;
@@ -132,7 +129,6 @@ static Figura* FiguraElemento() {
     // DESCOMENTALO O USALO SI QUIERES PROBAR DE QUE NO SE ESTA AVANZANDO AL PROX TOKEN
     // printf("Aver DELIMITADOR\n");
     // printf("%d\n", tokenActual.tipo);
-    tokenActual = getNextToken();
     Match(TOKEN_DELIMITADOR);
 
     return figura;
@@ -144,46 +140,35 @@ static Figura* Rectangulo() {
     figura->tipo = RECTANGULO;
     figura->siguiente = NULL;
 
-    // R
-    Match(TOKEN_FIGURA_RECTANGULO); 
+    //"R"
+    Match(TOKEN_FIGURA_RECTANGULO);
 
-    // <coordenada>
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada x del rectángulo");
-    }
+    //<coordenada>
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.rectangulo.x = tokenActual.valor.entero;
 
-    // <coordenada>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada y del rectángulo");
-    }
+    //<coordenada>
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.rectangulo.y = tokenActual.valor.entero;
     
     checkInsideCanvas(figura->propiedades.rectangulo.x, figura->propiedades.rectangulo.y, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
     
-    // <ancho>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para el ancho del rectángulo");
-    }
+    //<ancho>
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.rectangulo.ancho = tokenActual.valor.entero;
 
-    // <alto>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para el alto del rectángulo");
-    }
+    //<alto>
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.rectangulo.alto = tokenActual.valor.entero;
     
     analizarDimensionesRectangulo(figura->propiedades.rectangulo.x, figura->propiedades.rectangulo.y, figura->propiedades.rectangulo.ancho, figura->propiedades.rectangulo.alto, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
 
     
-    // <color>
+    //<color>
     tokenActual = verSiguienteTokenSinConsumir();
     if (tokenActual.tipo == TOKEN_COLOR) {
-        figura->propiedades.rectangulo.color = obtenerColor(tokenActual);
         tokenActual = getNextToken();
+        figura->propiedades.rectangulo.color = obtenerColor(tokenActual);
     } else {
         figura->propiedades.rectangulo.color = "black";
     }
@@ -197,29 +182,21 @@ static Figura* Circulo() {
     figura->tipo = CIRCULO;
     figura->siguiente = NULL;
 
-    // C
-    Match(TOKEN_FIGURA_CIRCULO); 
-    
+    //"C"
+    Match(TOKEN_FIGURA_CIRCULO);
+
     //<coordenada>
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada x del círculo");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.circulo.cx = tokenActual.valor.entero;
 
     //<coordenada>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada y del círculo");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.circulo.cy = tokenActual.valor.entero;
     
     checkInsideCanvas(figura->propiedades.circulo.cx, figura->propiedades.circulo.cy, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
 
     //<radio>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para el radio del círculo");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.circulo.radio = tokenActual.valor.entero;
 
     analizarDimensionesCirculo(figura->propiedades.circulo.cx, figura->propiedades.circulo.cy, figura->propiedades.circulo.radio, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
@@ -227,8 +204,8 @@ static Figura* Circulo() {
     //<color>
     tokenActual = verSiguienteTokenSinConsumir();
     if (tokenActual.tipo == TOKEN_COLOR) {
-        figura->propiedades.circulo.color = obtenerColor(tokenActual);
         tokenActual = getNextToken();
+        figura->propiedades.circulo.color = obtenerColor(tokenActual);
     } else {
         figura->propiedades.circulo.color = "black";
     }
@@ -242,36 +219,25 @@ static Figura* Elipse() {
     figura->tipo = ELIPSE;
     figura->siguiente = NULL;
 
-    // E
-    Match(TOKEN_FIGURA_ELIPSE); 
+    //"E"
+    Match(TOKEN_FIGURA_ELIPSE);
 
     //<coordenada>
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada x de la elipse");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.elipse.cx = tokenActual.valor.entero;
 
     //<coordenada>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada y de la elipse");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.elipse.cy = tokenActual.valor.entero;
     
     checkInsideCanvas(figura->propiedades.elipse.cx, figura->propiedades.elipse.cy, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
 
     //<radioX>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para el radioX de la elipse");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.elipse.rx = tokenActual.valor.entero;
 
     //<radioY>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para el radioY de la elipse");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.elipse.ry = tokenActual.valor.entero;
 
     analizarDimensionesElipse(figura->propiedades.elipse.cx, figura->propiedades.elipse.cy, figura->propiedades.elipse.rx, figura->propiedades.elipse.ry, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
@@ -279,8 +245,8 @@ static Figura* Elipse() {
     //<color>
     tokenActual = verSiguienteTokenSinConsumir();
     if (tokenActual.tipo == TOKEN_COLOR) {
-        figura->propiedades.elipse.color = obtenerColor(tokenActual);
         tokenActual = getNextToken();
+        figura->propiedades.elipse.color = obtenerColor(tokenActual);
     } else {
         figura->propiedades.elipse.color = "black";
     }
@@ -294,36 +260,25 @@ static Figura* Linea() {
     figura->tipo = LINEA;
     figura->siguiente = NULL;
 
-    // L
-    Match(TOKEN_FIGURA_LINEA); 
+    //"L"
+    Match(TOKEN_FIGURA_LINEA);
 
     //<coordenada>
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada x1 de la línea");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.linea.x1 = tokenActual.valor.entero;
 
     //<coordenada>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada y1 de la línea");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.linea.y1 = tokenActual.valor.entero;
     
     checkInsideCanvas(figura->propiedades.linea.x1, figura->propiedades.linea.y1, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
 
     //<coordenada>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada x2 de la línea");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.linea.x2 = tokenActual.valor.entero;
 
     //<coordenada>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada y2 de la línea");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.linea.y2 = tokenActual.valor.entero;
 
     checkInsideCanvas(figura->propiedades.linea.x2, figura->propiedades.linea.y2, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
@@ -333,12 +288,12 @@ static Figura* Linea() {
     if (tokenActual.tipo == TOKEN_CONSTANTE) {
         tokenActual = getNextToken();
         figura->propiedades.linea.grosor = tokenActual.valor.entero;
-        tokenActual = verSiguienteTokenSinConsumir();
     } else {
         figura->propiedades.linea.grosor = 1;
     }
 
     //<color>
+    tokenActual = verSiguienteTokenSinConsumir();
     if (tokenActual.tipo == TOKEN_COLOR) {
         tokenActual = getNextToken();
         figura->propiedades.linea.color = obtenerColor(tokenActual);
@@ -355,20 +310,15 @@ static Figura* Texto() {
     figura->tipo = TEXTO;
     figura->siguiente = NULL;
 
-    //T
-    Match(TOKEN_FIGURA_TEXTO); 
+    //"T"
+    Match(TOKEN_FIGURA_TEXTO);
 
     //<coordenada>
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada x del texto");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.texto.x = tokenActual.valor.entero;
 
     //<coordenada>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo != TOKEN_CONSTANTE) {
-        errorSintactico("Se esperaba una constante para la coordenada y del texto");
-    }
+    Match(TOKEN_CONSTANTE);
     figura->propiedades.texto.y = tokenActual.valor.entero;
     
     checkInsideCanvas(figura->propiedades.texto.x, figura->propiedades.texto.y ,lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
@@ -385,20 +335,15 @@ static Figura* Texto() {
     //<color>
     tokenActual = verSiguienteTokenSinConsumir();
     if (tokenActual.tipo == TOKEN_COLOR) {
-        figura->propiedades.texto.color = obtenerColor(tokenActual);
         tokenActual = getNextToken();
+        figura->propiedades.texto.color = obtenerColor(tokenActual);
     } else {
         figura->propiedades.texto.color = "black";
     }
 
     //<contenido>
-    tokenActual = getNextToken();
-    if (tokenActual.tipo == TOKEN_LITERAL_TEXTO) {
-        figura->propiedades.texto.contenido = obtenerLiteralTexto(tokenActual);
-        //tokenActual = getNextToken();
-    } else {
-        errorSintactico("Se esperaba un contenido de texto entre comillas");
-    }
+    Match(TOKEN_LITERAL_TEXTO);
+    figura->propiedades.texto.contenido = obtenerLiteralTexto(tokenActual);
 
     return figura;
 }
@@ -436,10 +381,20 @@ static const char* obtenerLiteralTexto(Token token) {
     return NULL;
 }
 
-static void Match(TipoToken tokenTipo) {
+/* static void Match(TipoToken tokenTipo) {
     if(tokenActual.tipo != tokenTipo) {
         errorSintactico("No conciden los tipos de token.");
     }
 
     tokenActual = getNextToken();
+} */
+
+static void Match(TipoToken tokenTipo) {
+    tokenActual = verSiguienteTokenSinConsumir();
+
+    if(tokenActual.tipo == tokenTipo) {
+        tokenActual = getNextToken();
+    } else {
+        errorSintactico("Atributo faltante");
+    }
 }
