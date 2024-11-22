@@ -1,16 +1,13 @@
 
 
-LIENZO 1000 400 px .
-R 0 0 2000 400 blanco.
-R 500 250 100 100.
-E 1500 100 40                 50            verde.
-
-L 1001 230 450 30 .  ##ignorarsda
+L 100 100 100 30 .  ##ignorarsda
 asdasd##
 
-C 200 200 40 amarillo.
+C 100 100 10 amarillo.
 
-T 100 100 rojo "sadasdsa".
+T 100 100 rojo "contenido de texto random".
+
+T 100 100 rojo "texto".
 
 R 34 34 34 10  azul .
 

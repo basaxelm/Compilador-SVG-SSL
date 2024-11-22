@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+
 extern Token tokenActual;
 
 int indiceErroresSemanticos = 0;
