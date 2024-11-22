@@ -2,11 +2,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ParserNuevo.h"
-#include "Scanner.h"
-#include "Figura.h"
-#include "ValoresPorDefecto.h" //HAY MAS PARAMETROS POR DEFAULT AJUSTARLO BIEN MAS TARDE
-#include "SemanticoNuevo.h"
-
 
 //Prototipos
 // Prototipos funciones secundarias (mover al parcer3)
@@ -25,7 +20,7 @@ static const char* obtenerColor(Token token);
 static const char* obtenerLiteralTexto(Token token);
 
 // Variables globales, uso "static" porque solo pueden ser accedidas acá
-extern Token tokenActual;
+Token tokenActual;  //Saque el static para usarlo en el manejador de errores
 static int lienzoAnchoPorDefecto = TAMANIO_LIENZO_ANCHO_DEFAULT; // Dimensiones por defecto
 static int lienzoAltoPorDefecto = TAMANIO_LIENZO_ALTO_DEFAULT;
 static char * unidadPorDefecto = UNIDAD_DEFAULT;
@@ -38,8 +33,7 @@ Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { /
     tokenActual = getNextToken();
 
     if (tokenActual.tipo == TOKEN_ERROR) {
-        printf("Error lexico pa\n");
-        exit(1);
+        errorLexico("Se encontró un elemento no válido");   //definimos funcion
     }
     if (tokenActual.tipo == TOKEN_PALABRA_CLAVE && strcmp(tokenActual.valor.cadena, "LIENZO") == 0) { //Le agregue que sea == "LIENZO" xq se rompería a futuro si agregamos otra palabra clave. Y en nuestra especificación decimos "...mientras mantiene una estructura modular que facilita futuras expansiones"
         Lienzo();
