@@ -78,13 +78,13 @@ static Figura* Figuras() {
     Figura* primeraFigura = NULL;
     Figura* figuraActual = NULL;
 
-    while (tokenActual.tipo == TOKEN_FIGURA_CIRCULO || tokenActual.tipo == TOKEN_FIGURA_ELIPSE || tokenActual.tipo == TOKEN_FIGURA_LINEA || tokenActual.tipo == TOKEN_FIGURA_RECTANGULO || tokenActual.tipo == TOKEN_FIGURA_TEXTO) {
+    while (tokenActual.tipo != TOKEN_EOF) {
         Figura* nuevaFigura = FiguraElemento();
         
         //Se empieza por armar la cabeza de la lista
         if (primeraFigura == NULL) {
             primeraFigura = nuevaFigura;
-            figuraActual = nuevaFigura;
+            figuraActual  = nuevaFigura;
         //El resto
         } else {
             figuraActual->siguiente = nuevaFigura;
@@ -100,24 +100,24 @@ static Figura* Figuras() {
 static Figura* FiguraElemento() {
     Figura* figura = NULL;
 
-    switch(tokenActual.valor.cadena[0]) {
-        case 'R': 
+    switch(tokenActual.tipo) {
+        case TOKEN_FIGURA_RECTANGULO: 
             figura = Rectangulo(); 
         break;
-        case 'C': 
+        case TOKEN_FIGURA_CIRCULO: 
             figura = Circulo(); 
         break;
-        case 'E': 
+        case TOKEN_FIGURA_ELIPSE: 
             figura = Elipse(); 
         break;
-        case 'L': 
+        case TOKEN_FIGURA_LINEA: 
             figura = Linea();
         break;
-        case 'T': 
+        case TOKEN_FIGURA_TEXTO: 
             figura = Texto(); 
         break;
         default:
-            errorSintactico("Figura no válida");
+            errorSintactico("Se espera una figura valida");
     }
 
     // DESCOMENTALO O USALO SI QUIERES PROBAR DE QUE NO SE ESTA AVANZANDO AL PROX TOKEN
