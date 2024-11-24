@@ -2,8 +2,19 @@
 #include <stdlib.h>
 #include "GeneradorDeCodigoNuevo.h"
 
+//Prototipos
+static void imprimirFigura(Figura* figura, char* unidad);
+static void imprimirLienzo(int ancho, int alto, char* unidad);
+static void imprimirRectangulo(int x, int y, int ancho, int alto, const char* color, char* unidad);
+static void imprimirCirculo(int cx, int cy, int radio, const char* color, char* unidad);
+static void imprimirElipse(int cx, int cy, int rx, int ry, const char* color, char* unidad);
+static void imprimirLinea(int x1, int y1, int x2, int y2, int grosor, const char* color, char* unidad);
+static void imprimirTexto(int x, int y, int tamano, const char* color, const char* contenido, char* unidad);
+
 void generarCodigoSvg(Figura* listaFiguras, int ancho, int alto, char* unidad) {
-    printf("<svg width=\"%d%s\" height=\"%d%s\">\n", ancho, unidad, alto, unidad);
+    printf("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n");
+    imprimirLienzo(ancho, alto, unidad);
+
     Figura* figuraActual = listaFiguras;
     while (figuraActual != NULL) {
         imprimirFigura(figuraActual, unidad);
@@ -12,7 +23,7 @@ void generarCodigoSvg(Figura* listaFiguras, int ancho, int alto, char* unidad) {
     printf("</svg>\n");
 }
 
-void imprimirFigura(Figura* figura, char* unidad) {
+static void imprimirFigura(Figura* figura, char* unidad) {
     switch (figura->tipo) {
         case RECTANGULO:
             imprimirRectangulo(figura->propiedades.rectangulo.x, figura->propiedades.rectangulo.y,
@@ -44,31 +55,31 @@ void imprimirFigura(Figura* figura, char* unidad) {
     }
 }
 
-void imprimirLienzo(int ancho, int alto, char* unidad){
-    printf("<svg width=\"%d%s\" height=\"%d%s\">\n", ancho, unidad, alto, unidad);
+static void imprimirLienzo(int ancho, int alto, char* unidad){
+    printf("<svg width=\"%d%s\" height=\"%d%s\" xmlns=\"http://www.w3.org/2000/svg\">\n", ancho, unidad, alto, unidad);
 }
 
-void imprimirRectangulo(int x, int y, int ancho, int alto, const char* color, char* unidad) {
+static void imprimirRectangulo(int x, int y, int ancho, int alto, const char* color, char* unidad) {
     printf("<rect x=\"%d%s\" y=\"%d%s\" width=\"%d%s\" height=\"%d%s\" fill=\"%s\" />\n", 
             x, unidad, y, unidad, ancho, unidad, alto, unidad, color);
 }
 
-void imprimirCirculo(int cx, int cy, int radio, const char* color, char* unidad) {
+static void imprimirCirculo(int cx, int cy, int radio, const char* color, char* unidad) {
     printf("<circle cx=\"%d%s\" cy=\"%d%s\" r=\"%d%s\" fill=\"%s\" />\n", 
             cx, unidad, cy, unidad, radio, unidad, color);
 }
 
-void imprimirElipse(int cx, int cy, int rx, int ry, const char* color, char* unidad) {
+static void imprimirElipse(int cx, int cy, int rx, int ry, const char* color, char* unidad) {
     printf("<ellipse cx=\"%d%s\" cy=\"%d%s\" rx=\"%d%s\" ry=\"%d%s\" fill=\"%s\" />\n", 
             cx, unidad, cy, unidad, rx, unidad, ry, unidad, color);
 }
 
-void imprimirLinea(int x1, int y1, int x2, int y2, int grosor, const char* color, char* unidad) {
+static void imprimirLinea(int x1, int y1, int x2, int y2, int grosor, const char* color, char* unidad) {
     printf("<line x1=\"%d%s\" y1=\"%d%s\" x2=\"%d%s\" y2=\"%d%s\" stroke=\"%s\" stroke-width=\"%d%s\" />\n", 
             x1, unidad, y1, unidad, x2, unidad, y2, unidad, color, grosor, unidad);
 }
 
-void imprimirTexto(int x, int y, int tamano, const char* color, const char* contenido, char* unidad) {
+static void imprimirTexto(int x, int y, int tamano, const char* color, const char* contenido, char* unidad) {
     printf("<text x=\"%d%s\" y=\"%d%s\" font-size=\"%d%s\" fill=\"%s\">%s</text>\n", 
             x, unidad, y, unidad, tamano, unidad, color, contenido);
 }

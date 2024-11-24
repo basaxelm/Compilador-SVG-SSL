@@ -1,27 +1,25 @@
 #include "ManejadorDeErrores.h"
+#include "Scanner.h"
+#include "ParserNuevo.h"
 #include <stdio.h>
 #include <stdlib.h>
 
+//extern Token tokenActual;
 
-extern Token tokenActual;
+static int indiceErroresSemanticos = 0; //No se porqué estaba como EXTERN en ManejadorDeErrores.h -.-
 
-int indiceErroresSemanticos = 0;
-
-void errorLexico(const char* mensajeError){
-    printf("Error lexico: %s en linea %d, columna %d\n", 
-           mensajeError, tokenActual.linea, tokenActual.columna);
+void errorLexico(const char* mensajeError, int linea, int columna){
+    printf("Error lexico: %s en linea %d, columna %d\n", mensajeError, linea, columna);
     exit(EXIT_FAILURE);
 }
 
-void errorSintactico(const char* mensajeError) {
-    printf("Error sintactico: %s en linea %d, columna %d\n", 
-           mensajeError, tokenActual.linea, tokenActual.columna);
+void errorSintactico(const char* mensajeError, int linea, int columna) {
+    printf("Error sintactico: %s en linea %d, columna %d\n", mensajeError, linea, columna);
     exit(EXIT_FAILURE);
 }
 
-void errorSemantico(const char* mensajeError) {
-    printf("Error semantico: %s en linea %d, columna %d\n", 
-           mensajeError, tokenActual.linea, tokenActual.columna);
+void errorSemantico(const char* mensajeError, int linea, int columna) {
+    printf("Error semantico: %s en linea %d, columna %d\n", mensajeError, linea, columna);
     indiceErroresSemanticos = 1;
     //exit(EXIT_FAILURE);
 }

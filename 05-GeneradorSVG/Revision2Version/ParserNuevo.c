@@ -1,7 +1,11 @@
+#include "ParserNuevo.h"
+#include "ValoresPorDefecto.h" //HAY MAS PARAMETROS POR DEFAULT AJUSTARLO BIEN MAS TARDE
+#include "SemanticoNuevo.h"
+#include "ManejadorDeErrores.h"
+#include "Scanner.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "ParserNuevo.h"
 
 //Prototipos
 // Prototipos funciones secundarias (mover al parcer3)
@@ -20,25 +24,26 @@ static const char* obtenerColor(Token token);
 static const char* obtenerLiteralTexto(Token token);
 
 // Variables globales, uso "static" porque solo pueden ser accedidas acá
-Token tokenActual;  //Saque el static para usarlo en el manejador de errores
+static Token tokenActual;  //Saque el static para usarlo en el manejador de errores. UPDATE: Lo vuelvo a poner xq no necesitamos todo del token, es más solo el parser conoce de tokens, el resto no.   
 static int lienzoAnchoPorDefecto = TAMANIO_LIENZO_ANCHO_DEFAULT; // Dimensiones por defecto
 static int lienzoAltoPorDefecto = TAMANIO_LIENZO_ALTO_DEFAULT;
 static char * unidadPorDefecto = UNIDAD_DEFAULT;
+static char * colorPorDefecto = COLOR_DEFAULT;
+static int grosorPorDefecto = GROSOR_DEFAULT;
+static int textoTamanioPorDefecto = TAMANO_TEXTO_DEFAULT;
 
 
-Token tokenActual;
 // <unidad-de-traduccion> ::= [opt <lienzo>] <figura>*
 Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { //Estan como punteros xq estan en el main
     inicializarScanner();
-    tokenActual = verSiguienteTokenSinConsumir();
+    tokenActual = getNextToken();
 
-    if (tokenActual.tipo == TOKEN_ERROR) {
-        errorLexico("Se encontró un elemento no válido");   //definimos funcion
+    if (tokenActual.tipo == TOKEN_ERROR || tokenActual.tipo == TOKEN_COLOR || tokenActual.tipo == TOKEN_CONSTANTE || tokenActual.tipo == TOKEN_DELIMITADOR || tokenActual.tipo == TOKEN_UNIDAD) {
+        errorSintactico("Se encontró un elemento no válido", tokenActual.linea, tokenActual.columna);   //definimos funcion
     }
     if (tokenActual.tipo == TOKEN_PALABRA_CLAVE && strcmp(tokenActual.valor.cadena, "LIENZO") == 0) { //Le agregue que sea == "LIENZO" xq se rompería a futuro si agregamos otra palabra clave. Y en nuestra especificación decimos "...mientras mantiene una estructura modular que facilita futuras expansiones"
         Lienzo();
-        verificarDimensionesLienzo(lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
-        tokenActual = verSiguienteTokenSinConsumir();
+        verificarDimensionesLienzo(lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
     }
 
     Figura* listaFiguras = Figuras();
@@ -53,10 +58,6 @@ Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { /
 
 // <lienzo> ::= "LIENZO" <ancho> <alto> <unidad> "."
 static void Lienzo() {
-
-    //"LIENZO"
-    Match(TOKEN_PALABRA_CLAVE);
-
     //<ancho>
     Match(TOKEN_CONSTANTE);
     lienzoAnchoPorDefecto = tokenActual.valor.entero;
@@ -70,7 +71,7 @@ static void Lienzo() {
     unidadPorDefecto = tokenActual.valor.cadena;
 
     //.
-    Match(TOKEN_DELIMITADOR);
+    Match(TOKEN_DELIMITADOR); //Ignora el valor que retorna. Al igual que printf, esa función tambien retorna un int, pero nunca lo usamos.
 }
 
     // <figura>*
@@ -78,7 +79,18 @@ static Figura* Figuras() {
     Figura* primeraFigura = NULL;
     Figura* figuraActual = NULL;
 
+    //Seguro se ve feo, pero no se me ocurrio otra forma, vofijate
+    //Cuando ingresas un lienzo a mano al final termina con ".", nino no es necesario avanzar
+    if (tokenActual.tipo == TOKEN_DELIMITADOR) { //Esto permite que se puede dibujar las figuras sin el lienzo directo.
+        //tokenActual = verSiguienteTokenSinConsumir();
+        tokenActual = getNextToken();
+    }
+
     while (tokenActual.tipo == TOKEN_FIGURA_CIRCULO || tokenActual.tipo == TOKEN_FIGURA_ELIPSE || tokenActual.tipo == TOKEN_FIGURA_LINEA || tokenActual.tipo == TOKEN_FIGURA_RECTANGULO || tokenActual.tipo == TOKEN_FIGURA_TEXTO) {
+        /*if (tokenActual.tipo == TOKEN_DELIMITADOR) { //Esto permite que se puede dibujar las figuras sin el lienzo directo.
+            tokenActual = getNextToken();
+        }*/
+
         Figura* nuevaFigura = FiguraElemento();
         
         //Se empieza por armar la cabeza de la lista
@@ -90,7 +102,12 @@ static Figura* Figuras() {
             figuraActual->siguiente = nuevaFigura;
             figuraActual = nuevaFigura;
         }
-        tokenActual = verSiguienteTokenSinConsumir();
+        tokenActual = getNextToken();
+    }
+
+//Si ingresas R 10 20 30 40 azul . .       el segundo punto te lo toma valido, con esto vuela
+    if (tokenActual.tipo == TOKEN_ERROR || tokenActual.tipo == TOKEN_COLOR || tokenActual.tipo == TOKEN_CONSTANTE || tokenActual.tipo == TOKEN_DELIMITADOR || tokenActual.tipo == TOKEN_UNIDAD) {
+        errorSintactico("Se encontró un elemento no válido", tokenActual.linea, tokenActual.columna);   //definimos funcion
     }
 
     return primeraFigura;
@@ -117,7 +134,7 @@ static Figura* FiguraElemento() {
             figura = Texto(); 
         break;
         default:
-            errorSintactico("Figura no válida");
+            errorSintactico("Figura no válida", tokenActual.linea, tokenActual.columna);
     }
 
     // DESCOMENTALO O USALO SI QUIERES PROBAR DE QUE NO SE ESTA AVANZANDO AL PROX TOKEN
@@ -134,9 +151,6 @@ static Figura* Rectangulo() {
     figura->tipo = RECTANGULO;
     figura->siguiente = NULL;
 
-    //"R"
-    Match(TOKEN_FIGURA_RECTANGULO);
-
     //<coordenada>
     Match(TOKEN_CONSTANTE);
     figura->propiedades.rectangulo.x = tokenActual.valor.entero;
@@ -145,7 +159,7 @@ static Figura* Rectangulo() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.rectangulo.y = tokenActual.valor.entero;
     
-    checkInsideCanvas(figura->propiedades.rectangulo.x, figura->propiedades.rectangulo.y, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    checkInsideCanvas(figura->propiedades.rectangulo.x, figura->propiedades.rectangulo.y, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
     
     //<ancho>
     Match(TOKEN_CONSTANTE);
@@ -155,7 +169,7 @@ static Figura* Rectangulo() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.rectangulo.alto = tokenActual.valor.entero;
     
-    analizarDimensionesRectangulo(figura->propiedades.rectangulo.x, figura->propiedades.rectangulo.y, figura->propiedades.rectangulo.ancho, figura->propiedades.rectangulo.alto, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    analizarDimensionesRectangulo(figura->propiedades.rectangulo.x, figura->propiedades.rectangulo.y, figura->propiedades.rectangulo.ancho, figura->propiedades.rectangulo.alto, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     
     //<color>
@@ -164,7 +178,7 @@ static Figura* Rectangulo() {
         tokenActual = getNextToken();
         figura->propiedades.rectangulo.color = obtenerColor(tokenActual);
     } else {
-        figura->propiedades.rectangulo.color = "black";
+        figura->propiedades.rectangulo.color = colorPorDefecto;
     }
 
     return figura;
@@ -176,9 +190,6 @@ static Figura* Circulo() {
     figura->tipo = CIRCULO;
     figura->siguiente = NULL;
 
-    //"C"
-    Match(TOKEN_FIGURA_CIRCULO);
-
     //<coordenada>
     Match(TOKEN_CONSTANTE);
     figura->propiedades.circulo.cx = tokenActual.valor.entero;
@@ -187,13 +198,13 @@ static Figura* Circulo() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.circulo.cy = tokenActual.valor.entero;
     
-    checkInsideCanvas(figura->propiedades.circulo.cx, figura->propiedades.circulo.cy, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    checkInsideCanvas(figura->propiedades.circulo.cx, figura->propiedades.circulo.cy, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     //<radio>
     Match(TOKEN_CONSTANTE);
     figura->propiedades.circulo.radio = tokenActual.valor.entero;
 
-    analizarDimensionesCirculo(figura->propiedades.circulo.cx, figura->propiedades.circulo.cy, figura->propiedades.circulo.radio, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    analizarDimensionesCirculo(figura->propiedades.circulo.cx, figura->propiedades.circulo.cy, figura->propiedades.circulo.radio, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     //<color>
     tokenActual = verSiguienteTokenSinConsumir();
@@ -201,7 +212,7 @@ static Figura* Circulo() {
         tokenActual = getNextToken();
         figura->propiedades.circulo.color = obtenerColor(tokenActual);
     } else {
-        figura->propiedades.circulo.color = "black";
+        figura->propiedades.circulo.color = colorPorDefecto;
     }
 
     return figura;
@@ -213,9 +224,6 @@ static Figura* Elipse() {
     figura->tipo = ELIPSE;
     figura->siguiente = NULL;
 
-    //"E"
-    Match(TOKEN_FIGURA_ELIPSE);
-
     //<coordenada>
     Match(TOKEN_CONSTANTE);
     figura->propiedades.elipse.cx = tokenActual.valor.entero;
@@ -224,7 +232,7 @@ static Figura* Elipse() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.elipse.cy = tokenActual.valor.entero;
     
-    checkInsideCanvas(figura->propiedades.elipse.cx, figura->propiedades.elipse.cy, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    checkInsideCanvas(figura->propiedades.elipse.cx, figura->propiedades.elipse.cy, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     //<radioX>
     Match(TOKEN_CONSTANTE);
@@ -234,7 +242,7 @@ static Figura* Elipse() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.elipse.ry = tokenActual.valor.entero;
 
-    analizarDimensionesElipse(figura->propiedades.elipse.cx, figura->propiedades.elipse.cy, figura->propiedades.elipse.rx, figura->propiedades.elipse.ry, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    analizarDimensionesElipse(figura->propiedades.elipse.cx, figura->propiedades.elipse.cy, figura->propiedades.elipse.rx, figura->propiedades.elipse.ry, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     //<color>
     tokenActual = verSiguienteTokenSinConsumir();
@@ -242,7 +250,7 @@ static Figura* Elipse() {
         tokenActual = getNextToken();
         figura->propiedades.elipse.color = obtenerColor(tokenActual);
     } else {
-        figura->propiedades.elipse.color = "black";
+        figura->propiedades.elipse.color = colorPorDefecto;
     }
 
     return figura;
@@ -254,9 +262,6 @@ static Figura* Linea() {
     figura->tipo = LINEA;
     figura->siguiente = NULL;
 
-    //"L"
-    Match(TOKEN_FIGURA_LINEA);
-
     //<coordenada>
     Match(TOKEN_CONSTANTE);
     figura->propiedades.linea.x1 = tokenActual.valor.entero;
@@ -265,7 +270,7 @@ static Figura* Linea() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.linea.y1 = tokenActual.valor.entero;
     
-    checkInsideCanvas(figura->propiedades.linea.x1, figura->propiedades.linea.y1, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    checkInsideCanvas(figura->propiedades.linea.x1, figura->propiedades.linea.y1, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     //<coordenada>
     Match(TOKEN_CONSTANTE);
@@ -275,7 +280,7 @@ static Figura* Linea() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.linea.y2 = tokenActual.valor.entero;
 
-    checkInsideCanvas(figura->propiedades.linea.x2, figura->propiedades.linea.y2, lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    checkInsideCanvas(figura->propiedades.linea.x2, figura->propiedades.linea.y2, lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     //<grosor>
     tokenActual = verSiguienteTokenSinConsumir(); //IMPORTANTEEE: Esta función espia es util cuando tenemos opciones o mas de un camino en una produccion de la BNF
@@ -283,7 +288,7 @@ static Figura* Linea() {
         tokenActual = getNextToken();
         figura->propiedades.linea.grosor = tokenActual.valor.entero;
     } else {
-        figura->propiedades.linea.grosor = 1;
+        figura->propiedades.linea.grosor = grosorPorDefecto;
     }
 
     //<color>
@@ -292,7 +297,7 @@ static Figura* Linea() {
         tokenActual = getNextToken();
         figura->propiedades.linea.color = obtenerColor(tokenActual);
     } else {
-        figura->propiedades.linea.color = "black";
+        figura->propiedades.linea.color = colorPorDefecto;
     }
 
     return figura;
@@ -304,9 +309,6 @@ static Figura* Texto() {
     figura->tipo = TEXTO;
     figura->siguiente = NULL;
 
-    //"T"
-    Match(TOKEN_FIGURA_TEXTO);
-
     //<coordenada>
     Match(TOKEN_CONSTANTE);
     figura->propiedades.texto.x = tokenActual.valor.entero;
@@ -315,7 +317,7 @@ static Figura* Texto() {
     Match(TOKEN_CONSTANTE);
     figura->propiedades.texto.y = tokenActual.valor.entero;
     
-    checkInsideCanvas(figura->propiedades.texto.x, figura->propiedades.texto.y ,lienzoAnchoPorDefecto, lienzoAltoPorDefecto);
+    checkInsideCanvas(figura->propiedades.texto.x, figura->propiedades.texto.y ,lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
 
     //<tamaño>
     tokenActual = verSiguienteTokenSinConsumir();
@@ -323,7 +325,7 @@ static Figura* Texto() {
         tokenActual = getNextToken(); //Ahora fue visto, regresa
         figura->propiedades.texto.tamanio = tokenActual.valor.entero;
     } else {
-        figura->propiedades.texto.tamanio = 20; // Valor por defecto
+        figura->propiedades.texto.tamanio = textoTamanioPorDefecto; // Valor por defecto
     }
 
     //<color>
@@ -332,7 +334,7 @@ static Figura* Texto() {
         tokenActual = getNextToken();
         figura->propiedades.texto.color = obtenerColor(tokenActual);
     } else {
-        figura->propiedades.texto.color = "black";
+        figura->propiedades.texto.color = colorPorDefecto;
     }
 
     //<contenido>
@@ -358,11 +360,11 @@ static const char* obtenerColor(Token token) {
             return "white";
         }
 
-        errorSintactico("Color no reconocido");
+        errorSintactico("Color no reconocido", tokenActual.linea, tokenActual.columna);
         return NULL;
     }
     
-    errorSintactico("El color seleccionado no existe");
+    errorSintactico("El color seleccionado no existe", tokenActual.linea, tokenActual.columna);
     return NULL;
 }
 
@@ -371,24 +373,33 @@ static const char* obtenerLiteralTexto(Token token) {
         return token.valor.cadena;
     }
     
-    errorSintactico("La cadena de texto no es correcta");
+    errorSintactico("La cadena de texto no es correcta", tokenActual.linea, tokenActual.columna);
     return NULL;
 }
 
-/* static void Match(TipoToken tokenTipo) {
+static void Match(TipoToken tokenTipo) {
+    tokenActual = getNextToken();
+ 
     if(tokenActual.tipo != tokenTipo) {
-        errorSintactico("No conciden los tipos de token.");
+        errorSintactico("No coinciden los tipos de token.", tokenActual.linea, tokenActual.columna);
+    }
+}
+
+/*static void Match(TipoToken tokenTipo) {
+    if(tokenActual.tipo != tokenTipo) {
+        errorSintactico("No conciden los tipos de token.", tokenActual.linea, tokenActual.columna);
     }
 
     tokenActual = getNextToken();
-} */
+}*/
 
-static void Match(TipoToken tokenTipo) {
+
+/*static void Match(TipoToken tokenTipo) {
     tokenActual = verSiguienteTokenSinConsumir();
 
     if(tokenActual.tipo == tokenTipo) {
         tokenActual = getNextToken();
     } else {
-        errorSintactico("Atributo faltante");
+        errorSintactico("Atributo faltante", tokenActual.linea, tokenActual.columna);
     }
-}
+}*/

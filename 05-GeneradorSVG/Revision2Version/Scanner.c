@@ -1,9 +1,9 @@
+#include "Scanner.h"
+#include "ManejadorDeErrores.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <ctype.h>
-#include "Scanner.h"
-
 
 // Tabla de tokens reservados
 typedef struct {
@@ -46,8 +46,8 @@ static Token leerLiteralTexto(void);
 //static void imprimirToken(Token token);
 
 //funciones para el lexema dinamico
-void verificarCapacidadLexema(char** p);
-void reiniciarLexema(void);
+static void verificarCapacidadLexema(char** p);
+static void reiniciarLexema(void);
 
 // Variables para la linea y columna actuales
 static char caracterActual;
@@ -325,7 +325,7 @@ Token getNextToken(void) {
         
          // Carácter no reconocido: manejar como lexema inválido
         token = leerErrorLexema();
-        errorLexico("Caracter ingresado no valido");
+        errorLexico("Caracter ingresado no valido", token.linea, token.columna);
         return token;
     }
 }
