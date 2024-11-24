@@ -96,7 +96,7 @@ static Figura* Figuras() {
         //Se empieza por armar la cabeza de la lista
         if (primeraFigura == NULL) {
             primeraFigura = nuevaFigura;
-            figuraActual = nuevaFigura;
+            figuraActual  = nuevaFigura;
         //El resto
         } else {
             figuraActual->siguiente = nuevaFigura;
@@ -117,20 +117,20 @@ static Figura* Figuras() {
 static Figura* FiguraElemento() {
     Figura* figura = NULL;
 
-    switch(tokenActual.valor.cadena[0]) {
-        case 'R': 
+    switch(tokenActual.tipo) {
+        case TOKEN_FIGURA_RECTANGULO: 
             figura = Rectangulo(); 
         break;
-        case 'C': 
+        case TOKEN_FIGURA_CIRCULO: 
             figura = Circulo(); 
         break;
-        case 'E': 
+        case TOKEN_FIGURA_ELIPSE: 
             figura = Elipse(); 
         break;
-        case 'L': 
+        case TOKEN_FIGURA_LINEA: 
             figura = Linea();
         break;
-        case 'T': 
+        case TOKEN_FIGURA_TEXTO: 
             figura = Texto(); 
         break;
         default:
