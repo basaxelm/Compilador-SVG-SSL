@@ -4,6 +4,5 @@
 #include "Figura.h"
 
 void generarCodigoSvg(Figura* listaFiguras, int ancho, int alto, char* unidad);
-void liberarFigura(Figura* figura);
 
 #endif

@@ -84,22 +84,3 @@ static void imprimirTexto(int x, int y, int tamano, const char* color, const cha
             x, unidad, y, unidad, tamano, unidad, color, contenido);
 }
 
-void liberarFigura(Figura* figura) {
-    while (figura != NULL) {
-        Figura* siguiente = figura->siguiente;
-        
-        // Libera los strings
-        /*if (figura->tipo == TEXTO && figura->propiedades.texto.contenido != NULL) {
-            free(figura->propiedades.texto.contenido);
-        }
-        if (figura->tipo == RECTANGULO || figura->tipo == CIRCULO || 
-            figura->tipo == ELIPSE || figura->tipo == LINEA || figura->tipo == TEXTO) {
-            if (figura->propiedades.rectangulo.color != NULL) {
-                free(figura->propiedades.rectangulo.color);
-            }
-        }*/
-
-        free(figura);
-        figura = siguiente;
-    }
-}

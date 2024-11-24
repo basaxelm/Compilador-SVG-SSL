@@ -1,6 +1,6 @@
 #include "ManejadorDeErrores.h"
-#include "Scanner.h"
-#include "Parser.h"
+//#include "Scanner.h"
+//#include "Parser.h"
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -34,5 +34,25 @@ void errorSemanticoLienzo(const char* mensajeError, int linea, int columna) {
 void verificarErroresSemanticos() {
     if (indiceErroresSemanticos != 0) {
         exit(EXIT_FAILURE); // Finaliza la ejecución
+    }
+}
+
+void liberarFigura(Figura* figura) {
+    while (figura != NULL) {
+        Figura* siguiente = figura->siguiente;
+        
+       /* // Libera los strings
+        if (figura->tipo == TEXTO && figura->propiedades.texto.contenido != NULL) {
+            free(figura->propiedades.texto.contenido);
+        }
+        if (figura->tipo == RECTANGULO || figura->tipo == CIRCULO || 
+            figura->tipo == ELIPSE || figura->tipo == LINEA || figura->tipo == TEXTO) {
+            if (figura->propiedades.rectangulo.color != NULL) {
+                free(figura->propiedades.rectangulo.color);
+            }
+        }*/
+
+        free(figura);
+        figura = siguiente;
     }
 }

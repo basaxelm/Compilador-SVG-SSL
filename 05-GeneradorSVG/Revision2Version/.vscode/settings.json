@@ -64,6 +64,10 @@
     "stdlib.h": "c",
     "string.h": "c",
     "generadordecodigonuevo.h": "c",
-    "generadordecodigo.h": "c"
+    "generadordecodigo.h": "c",
+    "ctype.h": "c",
+    "semantico.h": "c",
+    "scanner.h": "c",
+    "figura.h": "c"
   }
 }

@@ -339,6 +339,23 @@ void inicializarScanner(void) {
     leerSiguienteCaracter();
 }
 
+
+//Manejo lexema dinamico
+void verificarCapacidadLexema(char** p) {
+    if (*p - lexema >= capacidad_lexema - 1) {  //se verifica previo a desbordar el buffer
+        capacidad_lexema += 50;
+        lexema = realloc(lexema, capacidad_lexema);
+        *p = lexema + (*p - lexema);
+    }
+}
+
+void reiniciarLexema() {
+    free(lexema);
+    lexema = NULL;
+    capacidad_lexema = 100;
+    //lexema = malloc(capacidad_lexema);
+}
+
 // Función auxiliar para imprimir tokens
 /*void imprimirToken(Token token) {
     printf("Token en linea %d, columna %d: ", token.linea, token.columna);
@@ -405,17 +422,3 @@ void inicializarScanner(void) {
 
 
 
-void verificarCapacidadLexema(char** p) {
-    if (*p - lexema >= capacidad_lexema) {
-        capacidad_lexema += 50;
-        lexema = realloc(lexema, capacidad_lexema);
-        *p = lexema + (*p - lexema);
-    }
-}
-
-void reiniciarLexema() {
-    free(lexema);
-    lexema = NULL;
-    capacidad_lexema = 100;
-    //lexema = malloc(capacidad_lexema);
-}

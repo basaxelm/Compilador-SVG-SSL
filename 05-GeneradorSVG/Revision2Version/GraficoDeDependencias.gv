@@ -1,0 +1,62 @@
+digraph SVGrafica {
+    rankdir=TB;
+    nodesep=0.5;
+    ranksep=0.7;
+    node [shape=box, style="filled", fontname="Helvetica"];
+    
+    // Definición de nodos
+    Principal [label="main.c"];
+    
+    // Archivos de cabecera
+    ParserH [label="parser.h"];
+    GeneradorDeCodigoH [label="GeneradorDeCodigo.h"];
+    ScannerH [label="Scanner.h"];
+    SemanticoH [label="Semantico.h"];
+    ManejadorDeErroresH [label="ManejadorDeErrores.h"];
+    ValoresPorDefectoH [label="ValoresPorDefecto.h"];
+    FiguraH [label="Figura.h"];
+    
+    // Archivos de implementación
+    Parser [label="Parser.c"];
+    GeneradorDeCodigo [label="GeneradorDeCodigo.c"];
+    Scanner [label="Scanner.c"];
+    Semantico [label="Semantico.c"];
+    
+    // Definición de relaciones
+    Principal -> {ParserH} [label="importa"];
+    Principal -> {GeneradorDeCodigoH} [label="importa"];
+    Principal -> {ManejadorDeErroresH} [label="importa"];
+    Principal -> {FiguraH} [label="importa"];
+    
+    ParserH -> Parser [label="implementa"];
+    ParserH -> FiguraH [label="importa"];
+    
+    Parser -> ValoresPorDefectoH [label="importa"]
+    Parser -> SemanticoH [label="importa"]
+    Parser -> ScannerH [label="importa"]
+    Parser -> ManejadorDeErroresH [label="importa"]
+    
+    ScannerH -> Scanner [label="implementa"];
+    ScannerH -> ManejadorDeErroresH [label="importa"];
+    
+    SemanticoH -> Semantico [label="implementa"];
+    SemanticoH -> ManejadorDeErroresH [label="importa"];
+    
+    
+    ManejadorDeErroresH -> ManejadorDeErrores [label="implementa"];
+    ManejadorDeErroresH -> FiguraH [label="importa"];
+    
+    GeneradorDeCodigoH -> GeneradorDeCodigo [label="implementa"];
+    GeneradorDeCodigo -> FiguraH [label="importa"];
+    
+    
+    // Definición de rangos para ordenar los nodos
+    { rank = source; Principal; }
+    { rank = same; ParserH; GeneradorDeCodigoH }
+    { rank = same; Parser; GeneradorDeCodigo; }
+    { rank = same; ScannerH; SemanticoH; ValoresPorDefectoH; }
+    { rank = same; Scanner; Semantico; }
+    { rank = same; ManejadorDeErroresH; }
+    { rank = same; ManejadorDeErrores; FiguraH }
+
+}
