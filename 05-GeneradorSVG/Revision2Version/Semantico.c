@@ -1,4 +1,4 @@
-#include "SemanticoNuevo.h"
+#include "Semantico.h"
 #include "ManejadorDeErrores.h"
 
 static int lienzoAnchoMaxAdmisible = TAMANIO_LIENZO_ANCHO_MAX;
@@ -6,10 +6,10 @@ static int lienzoAltoMaxAdmisible = TAMANIO_LIENZO_ALTO_MAX;
 
 void verificarDimensionesLienzo(int x, int y, int linea, int columna) {
     if (x > lienzoAnchoMaxAdmisible) {
-        errorSemantico("El ancho del lienzo supera el máximo admisible", linea, columna);
+        errorSemanticoLienzo("El ancho del lienzo supera el máximo admisible", linea, columna);
     }
     if (y > lienzoAltoMaxAdmisible) {
-        errorSemantico("El alto del lienzo supera el máximo admisible", linea, columna);
+        errorSemanticoLienzo("El alto del lienzo supera el máximo admisible", linea, columna);
     }
 }
 

@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "GeneradorDeCodigoNuevo.h"
+#include "GeneradorDeCodigo.h"
 
 //Prototipos
 static void imprimirFigura(Figura* figura, char* unidad);
@@ -60,27 +60,27 @@ static void imprimirLienzo(int ancho, int alto, char* unidad){
 }
 
 static void imprimirRectangulo(int x, int y, int ancho, int alto, const char* color, char* unidad) {
-    printf("<rect x=\"%d%s\" y=\"%d%s\" width=\"%d%s\" height=\"%d%s\" fill=\"%s\" />\n", 
+    printf("  <rect x=\"%d%s\" y=\"%d%s\" width=\"%d%s\" height=\"%d%s\" fill=\"%s\" />\n", 
             x, unidad, y, unidad, ancho, unidad, alto, unidad, color);
 }
 
 static void imprimirCirculo(int cx, int cy, int radio, const char* color, char* unidad) {
-    printf("<circle cx=\"%d%s\" cy=\"%d%s\" r=\"%d%s\" fill=\"%s\" />\n", 
+    printf("  <circle cx=\"%d%s\" cy=\"%d%s\" r=\"%d%s\" fill=\"%s\" />\n", 
             cx, unidad, cy, unidad, radio, unidad, color);
 }
 
 static void imprimirElipse(int cx, int cy, int rx, int ry, const char* color, char* unidad) {
-    printf("<ellipse cx=\"%d%s\" cy=\"%d%s\" rx=\"%d%s\" ry=\"%d%s\" fill=\"%s\" />\n", 
+    printf("  <ellipse cx=\"%d%s\" cy=\"%d%s\" rx=\"%d%s\" ry=\"%d%s\" fill=\"%s\" />\n", 
             cx, unidad, cy, unidad, rx, unidad, ry, unidad, color);
 }
 
 static void imprimirLinea(int x1, int y1, int x2, int y2, int grosor, const char* color, char* unidad) {
-    printf("<line x1=\"%d%s\" y1=\"%d%s\" x2=\"%d%s\" y2=\"%d%s\" stroke=\"%s\" stroke-width=\"%d%s\" />\n", 
+    printf("  <line x1=\"%d%s\" y1=\"%d%s\" x2=\"%d%s\" y2=\"%d%s\" stroke=\"%s\" stroke-width=\"%d%s\" />\n", 
             x1, unidad, y1, unidad, x2, unidad, y2, unidad, color, grosor, unidad);
 }
 
 static void imprimirTexto(int x, int y, int tamano, const char* color, const char* contenido, char* unidad) {
-    printf("<text x=\"%d%s\" y=\"%d%s\" font-size=\"%d%s\" fill=\"%s\">%s</text>\n", 
+    printf("  <text x=\"%d%s\" y=\"%d%s\" font-size=\"%d%s\" fill=\"%s\">%s</text>\n", 
             x, unidad, y, unidad, tamano, unidad, color, contenido);
 }
 

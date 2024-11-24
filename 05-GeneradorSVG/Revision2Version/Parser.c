@@ -1,6 +1,6 @@
-#include "ParserNuevo.h"
+#include "Parser.h"
 #include "ValoresPorDefecto.h" //HAY MAS PARAMETROS POR DEFAULT AJUSTARLO BIEN MAS TARDE
-#include "SemanticoNuevo.h"
+#include "Semantico.h"
 #include "ManejadorDeErrores.h"
 #include "Scanner.h"
 #include <stdio.h>

@@ -1,5 +1,5 @@
-#include "ParserNuevo.h"
-#include "GeneradorDeCodigoNuevo.h"
+#include "Parser.h"
+#include "GeneradorDeCodigo.h"
 #include "ManejadorDeErrores.h"
 #include "Figura.h"
 

@@ -63,6 +63,7 @@
     "manejadordeerrores.h": "c",
     "stdlib.h": "c",
     "string.h": "c",
-    "generadordecodigonuevo.h": "c"
+    "generadordecodigonuevo.h": "c",
+    "generadordecodigo.h": "c"
   }
 }

@@ -148,7 +148,7 @@ static void ignorarComentarios(void) {
 static Token leerNumero(void) {
     Token token;
     // Inicializar el lexema con la capacidad inicial
-    //lexema = malloc(capacidad_lexema);
+    lexema = malloc(capacidad_lexema);
     char* p = lexema; // Con el puntero es más fácil recorrer el char y para no perder la referencia al comienzo de lexema
     
     token.linea = lineaActual;
@@ -192,7 +192,7 @@ static Token leerNumero(void) {
 //static Token leerIdentificador(void) {
 static Token leerTokenDeTabla(void) {
     Token token;
-    //lexema = malloc(capacidad_lexema);
+    lexema = malloc(capacidad_lexema);
     char* p = lexema;
     
     token.linea = lineaActual;
@@ -223,7 +223,7 @@ static Token leerTokenDeTabla(void) {
 // Función para leer un literal de texto
 static Token leerLiteralTexto(void) {
     Token token;
-    //lexema = malloc(capacidad_lexema);
+    lexema = malloc(capacidad_lexema);
     char* p = lexema;
     
     leerSiguienteCaracter(); // Saltar comilla inicial
@@ -253,7 +253,7 @@ static Token leerLiteralTexto(void) {
 // Esto lo surgió debido a que si tenemos $$azul, me retornaría TOKEN_ERROR, TOKEN_ERROR, TOKEN_COLOR. Pero todo el lexema es un error y no tiene q tratarse de manera independiente
 static Token leerErrorLexema(void) {
     Token token;
-    //lexema = malloc(capacidad_lexema);
+    lexema = malloc(capacidad_lexema);
     char* p = lexema;
 
     token.linea = lineaActual;
@@ -335,7 +335,7 @@ void inicializarScanner(void) {
     lineaActual = 1;
     columnaActual = 0;
     fueEspiado = 0;
-    lexema = malloc(capacidad_lexema);
+    //lexema = malloc(capacidad_lexema);
     leerSiguienteCaracter();
 }
 
@@ -417,5 +417,5 @@ void reiniciarLexema() {
     free(lexema);
     lexema = NULL;
     capacidad_lexema = 100;
-    lexema = malloc(capacidad_lexema);
+    //lexema = malloc(capacidad_lexema);
 }

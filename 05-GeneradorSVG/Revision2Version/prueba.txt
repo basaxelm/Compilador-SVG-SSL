@@ -5,7 +5,7 @@ asdasd##
 
 C 100 100 10 amarillo.
 
-T 100 100 rojo "contenido de texto random".
+T 100 100 rojo " contenido de contenido de texto random".
 
 T 100 100 rojo "texto".
 
