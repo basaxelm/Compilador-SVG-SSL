@@ -16,7 +16,7 @@ static const TablaTokens tablaTokens[] = {
     {"C", TOKEN_FIGURA_CIRCULO},
     {"E", TOKEN_FIGURA_ELIPSE},
     {"L", TOKEN_FIGURA_LINEA},
-    {"LIENZO", TOKEN_PALABRA_CLAVE}, // Como en la visión mencionamos que nos orientaremos a que todo este en español, cambio de VIEWPORT -> LIENZO (Revisar especificación)
+    {"LIENZO", TOKEN_PALABRA_CLAVE},
     {"R", TOKEN_FIGURA_RECTANGULO},
     {"T", TOKEN_FIGURA_TEXTO},
     {"amarillo", TOKEN_COLOR},
@@ -34,16 +34,11 @@ static const TablaTokens tablaTokens[] = {
 //Prototipos
 static int compararTokens(const void* a, const void* b);
 static void leerSiguienteCaracter(void);
-//static int obtenerLineaActual(void);
 static Token leerErrorLexema(void); 
-//static int obtenerColumnaActual(void);
-//void retroceder(void);
 static void ignorarEspacios(void);
 static void ignorarComentarios(void);
 static Token leerNumero(void);
-//Token leerIdentificador(void);
 static Token leerLiteralTexto(void);
-//static void imprimirToken(Token token);
 
 //funciones para el lexema dinamico
 static void verificarCapacidadLexema(char** p);
@@ -58,9 +53,6 @@ static int columnaActual = 0;
 static Token tokenVistaPrevia;
 static int fueEspiado = 0;
 
-// Buffer para lexemas
-//static char lexema[MAX_LONG_LEXEMA];
-
 static char* lexema = NULL;
 static int capacidad_lexema = MAX_LONG_LEXEMA;
 
@@ -74,15 +66,6 @@ static int compararTokens(const void* a, const void* b) {
     const TablaTokens* token = (const TablaTokens*)b; //Valor
     return strcmp(clave, token->lexema);
 }
-
-// Funciones para obtener la linea y columna actual
-/*int obtenerLineaActual(void) {
-    return lineaActual;
-}
-
-int obtenerColumnaActual(void) {
-    return columnaActual;
-}*/
 
 // Función para leerSiguienteCaracter, y no tener puro getchar
 static void leerSiguienteCaracter(void) {
@@ -233,7 +216,7 @@ static Token leerLiteralTexto(void) {
     }
     *p = '\0';
     
-    if (caracterActual == '"') { // Aca se maneja la ultima comilla doble 
+    if (caracterActual == '"') { // Se maneja la ultima comilla doble 
         leerSiguienteCaracter();
         token.tipo = TOKEN_LITERAL_TEXTO;
         token.valor.cadena = strdup(lexema);
@@ -249,6 +232,7 @@ static Token leerLiteralTexto(void) {
     reiniciarLexema();
     return token;
 }
+
 // Función para leer un lexema inválido completo
 // Esto lo surgió debido a que si tenemos $$azul, me retornaría TOKEN_ERROR, TOKEN_ERROR, TOKEN_COLOR. Pero todo el lexema es un error y no tiene q tratarse de manera independiente
 static Token leerErrorLexema(void) {

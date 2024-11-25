@@ -1,6 +1,6 @@
 # azul 10 20. Error sintactico
 
-# v Error lexico
+#v Error lexico
 
 LIENZO 500 500 px.
 

@@ -3,6 +3,8 @@
 
 #include "Figura.h"
 
+extern Figura* figuraInicial;
+
 void errorSintactico(const char* mensajeError, int linea, int columna);
 void errorSemantico(const char* mensajeError, int linea, int columna);
 void errorSemanticoLienzo(const char* mensajeError, int linea, int columna);

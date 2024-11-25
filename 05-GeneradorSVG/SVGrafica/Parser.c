@@ -21,11 +21,12 @@ static Figura* Texto();
 
 // Funciones auxiliares
 static const char* obtenerColor(Token token);
-static const char* obtenerLiteralTexto(Token token);
+//static const char* obtenerLiteralTexto(Token token);
 
 // Variables globales, uso "static" porque solo pueden ser accedidas acá
-static Token tokenActual;  //Saque el static para usarlo en el manejador de errores. UPDATE: Lo vuelvo a poner xq no necesitamos todo del token, es más solo el parser conoce de tokens, el resto no.   
-static int lienzoAnchoPorDefecto = TAMANIO_LIENZO_ANCHO_DEFAULT; // Dimensiones por defecto
+static Token tokenActual;  
+// Dimensiones por defecto
+static int lienzoAnchoPorDefecto = TAMANIO_LIENZO_ANCHO_DEFAULT; 
 static int lienzoAltoPorDefecto = TAMANIO_LIENZO_ALTO_DEFAULT;
 static char * unidadPorDefecto = UNIDAD_DEFAULT;
 static char * colorPorDefecto = COLOR_DEFAULT;
@@ -48,7 +49,6 @@ Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { /
 
     *lienzoAncho = lienzoAnchoPorDefecto;
     *lienzoAlto = lienzoAltoPorDefecto;
-    //*unidad = unidadPorDefecto;
     strcpy(unidad, unidadPorDefecto);
 
     return listaFiguras;
@@ -103,6 +103,7 @@ static Figura* Figuras() {
 
         //Se empieza por armar la cabeza de la lista
         if (primeraFigura == NULL) {
+            figuraInicial = figura;
             primeraFigura = figura;
             figuraActual  = figura;
         //El resto

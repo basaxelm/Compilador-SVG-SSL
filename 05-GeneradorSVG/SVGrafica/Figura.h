@@ -1,4 +1,3 @@
-// Figura.h
 #ifndef FIGURA_H
 #define FIGURA_H
 
@@ -40,4 +39,4 @@ typedef struct Figura {
     struct Figura* siguiente;
 } Figura;
 
-#endif // FIGURA_H
+#endif
