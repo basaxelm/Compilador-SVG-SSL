@@ -1,0 +1,12 @@
+LIENZO 600 400 px.
+R 0 0 600 400 blanco.
+R 300 250 100 100 rojo.
+E 500 100 40 50 verde.
+C 425 200 40 amarillo.
+L 300 230 450 30 4.
+T 10 100 12 "Este fragmento ilustra la sintaxis de nuestro lenguaje".
+T 10 115 12 "Usa todos los comandos y figuras".
+T 10 130 12 "Al principio se declara el lienzo".
+T 10 145 12 "y luego varias figuras con sus atributos".
+T 10 160 12 "Y se usa tanto literales como valores por defecto".
+T 10 175 12 "¡El resultado esta delante tuyo!".

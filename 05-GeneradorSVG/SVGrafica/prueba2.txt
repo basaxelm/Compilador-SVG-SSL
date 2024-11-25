@@ -1,0 +1,22 @@
+R 50 50 20 20 .
+
+R 50 50 20 20 verde.
+
+R 50 50 20 20 rojo.
+
+R 50 50 20 20 amarillo. # -> Error pragmatico con los anteriores 3
+
+T 30 30 5 "Hola".
+
+T 30 50 verde "Mundo".
+
+# L 30 55 80 225 .  -> Error semantico
+
+L 30 55 80 125 5 .
+
+## Un par mas de errores semanticos
+
+R 100 100 150 30 verde. 
+
+C 170 30 50. ##
+
