@@ -97,7 +97,11 @@ static Figura* Figuras() {
                 figura = Texto(); 
             break;
             default:
-                errorSintactico("Se espera un figura valida", tokenActual.linea, tokenActual.columna);
+                if(tokenActual.tipo == TOKEN_PALABRA_CLAVE && strcmp(tokenActual.valor.cadena, "LIENZO") == 0) {
+                    errorSintactico("No se declaro correctamente el lienzo", tokenActual.linea, tokenActual.columna);
+                } else {
+                    errorSintactico("Se espera un figura valida", tokenActual.linea, tokenActual.columna);
+                }
         }
         Match(TOKEN_DELIMITADOR);
 
