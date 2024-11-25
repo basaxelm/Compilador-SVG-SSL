@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="500px" height="500px" xmlns="http://www.w3.org/2000/svg">
+  <rect x="10px" y="20px" width="30px" height="40px" fill="yellow" />
+  <rect x="50px" y="50px" width="20px" height="20px" fill="black" />
+  <rect x="50px" y="50px" width="20px" height="20px" fill="green" />
+  <rect x="50px" y="50px" width="20px" height="20px" fill="red" />
+  <rect x="50px" y="50px" width="20px" height="20px" fill="yellow" />
+  <circle cx="60px" cy="60px" r="10px" fill="green" />
+</svg>

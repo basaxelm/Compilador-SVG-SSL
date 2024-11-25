@@ -1,0 +1,19 @@
+# azul 10 20. Error sintactico
+
+# v Error lexico
+
+LIENZO 500 500 px.
+
+R 10 20 30 40 amarillo.
+
+R 50 50 20 20 .
+
+R 50 50 20 20 verde.
+
+R 50 50 20 20 rojo.
+
+R 50 50 20 20 amarillo. # error pragmatico con los anteriores 3
+
+C 60 60 10 verde.
+
+
