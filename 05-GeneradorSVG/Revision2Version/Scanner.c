@@ -120,26 +120,24 @@ static void ignorarEspacios(void) {
 
 // Función para ignorar comentarios
 static void ignorarComentarios(void) {
-    if (caracterActual == '#') {
+    leerSiguienteCaracter();
+    if (caracterActual == '#') { // Comentario multilinea
         leerSiguienteCaracter();
-        if (caracterActual == '#') { // Comentario multilinea
-            leerSiguienteCaracter();
-            while (1) {
-                if (caracterActual == EOF) //Si es solo ##, tiene q cortar de igual forma
-                    return;
+        while (1) {
+            if (caracterActual == EOF) //Si es solo ##, tiene q cortar de igual forma
+                return;
+            if (caracterActual == '#') {
+                leerSiguienteCaracter();
                 if (caracterActual == '#') {
                     leerSiguienteCaracter();
-                    if (caracterActual == '#') {
-                        leerSiguienteCaracter();
-                        return; //Si detecta los ## finales termina el comentario multilinea
-                    }
+                    return; //Si detecta los ## finales termina el comentario multilinea
                 }
-                leerSiguienteCaracter(); //Lee el siguiente carácter y lo ignora xq es un comentario
             }
-        } else { // Comentario de una linea
-            while (caracterActual != '\n' && caracterActual != EOF) {
-                leerSiguienteCaracter();
-            }
+            leerSiguienteCaracter(); //Lee el siguiente carácter y lo ignora xq es un comentario
+        }
+    } else { // Comentario de una linea
+        while (caracterActual != '\n' && caracterActual != EOF) {
+            leerSiguienteCaracter();
         }
     }
 }
@@ -212,6 +210,7 @@ static Token leerTokenDeTabla(void) {
         token.tipo = encontrado->tipo;
     } else { //Significa q el puntero es null y no lo encontró en la tabla
         token.tipo = TOKEN_ERROR;
+        errorLexico("Secuencia de caracteres invalida", token.linea, token.columna);
     }
     
     token.valor.cadena = strdup(lexema); //No estoy seguro si el valor de una palabra reservada es un string. Creo q el profe habia mencionado q el valor era un valor representativo o que era el nombre de la variable en sí, nose
@@ -234,13 +233,14 @@ static Token leerLiteralTexto(void) {
     }
     *p = '\0';
     
-    if (caracterActual == '"') {
+    if (caracterActual == '"') { // Aca se maneja la ultima comilla doble 
         leerSiguienteCaracter();
         token.tipo = TOKEN_LITERAL_TEXTO;
         token.valor.cadena = strdup(lexema);
     } else {
         token.tipo = TOKEN_ERROR;
         token.valor.cadena = NULL;
+        errorLexico("Secuencia de caracteres invalida", token.linea, token.columna);
     }
 
     token.linea = lineaActual;
@@ -325,7 +325,7 @@ Token getNextToken(void) {
         
          // Carácter no reconocido: manejar como lexema inválido
         token = leerErrorLexema();
-        errorLexico("Caracter ingresado no valido", token.linea, token.columna);
+        errorLexico("Secuencia de caracteres invalida", token.linea, token.columna);
         return token;
     }
 }
@@ -355,64 +355,6 @@ void reiniciarLexema() {
     capacidad_lexema = 100;
     //lexema = malloc(capacidad_lexema);
 }
-
-// Función auxiliar para imprimir tokens
-/*void imprimirToken(Token token) {
-    printf("Token en linea %d, columna %d: ", token.linea, token.columna);
-
-    switch(token.tipo) {
-        case TOKEN_FIGURA:
-            printf("FIGURA: %s\n", token.valor.cadena);
-            break;
-        case TOKEN_CONSTANTE:
-            printf("CONSTANTE: %d\n", token.valor.entero);
-            break;
-        case TOKEN_COLOR:
-            printf("COLOR: %s\n", token.valor.cadena);
-            break;
-        case TOKEN_DELIMITADOR:
-            printf("DELIMITADOR: .\n");
-            break;
-        case TOKEN_PALABRA_CLAVE:
-            printf("PALABRA CLAVE: LIENZO\n");
-            break;
-        case TOKEN_LITERAL_TEXTO:
-            printf("LITERAL TEXTO: %s\n", token.valor.cadena);
-            break;
-        case TOKEN_EOF:
-            printf("EOF\n");
-            break;
-        case TOKEN_ERROR:
-            printf("ERROR\n");
-            break;
-        case TOKEN_UNIDAD:
-            printf("UNIDAD: %s\n", token.valor.cadena);
-            break;
-        default:
-            printf("TOKEN DESCONOCIDO\n");
-    }
-}*/
-// NOTA: Hay q borrar el main, el scanner no es el archivo principal, es un módulo aparte
-/*int main(void) { 
-    inicializarScanner();
-
-    // Leer tokens hasta encontrar EOF
-    Token token;
-    do {
-        token = getNextToken();
-        imprimirToken(token);
-        
-        // Liberar memoria si el token tiene un string
-        if ((token.tipo == TOKEN_FIGURA || 
-             token.tipo == TOKEN_COLOR || 
-             token.tipo == TOKEN_LITERAL_TEXTO) && 
-             token.valor.cadena != NULL) {
-            free(token.valor.cadena);
-        }
-    } while (token.tipo != TOKEN_EOF);
-
-    return 0;
-}*/
 
 
 

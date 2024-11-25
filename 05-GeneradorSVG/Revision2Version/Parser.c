@@ -13,7 +13,6 @@
 static void Match(TipoToken tokenTipo);
 static void Lienzo();
 static Figura* Figuras();
-static Figura* FiguraElemento();
 static Figura* Rectangulo();
 static Figura* Circulo();
 static Figura* Elipse();
@@ -39,12 +38,10 @@ Figura* UnidadDeTraduccion(int* lienzoAncho, int* lienzoAlto, char * unidad) { /
     inicializarScanner();
     tokenActual = getNextToken();
 
-    if (tokenActual.tipo == TOKEN_ERROR || tokenActual.tipo == TOKEN_COLOR || tokenActual.tipo == TOKEN_CONSTANTE || tokenActual.tipo == TOKEN_DELIMITADOR || tokenActual.tipo == TOKEN_UNIDAD) {
-        errorSintactico("Se encontró un elemento no válido", tokenActual.linea, tokenActual.columna);   //definimos funcion
-    }
     if (tokenActual.tipo == TOKEN_PALABRA_CLAVE && strcmp(tokenActual.valor.cadena, "LIENZO") == 0) { //Le agregue que sea == "LIENZO" xq se rompería a futuro si agregamos otra palabra clave. Y en nuestra especificación decimos "...mientras mantiene una estructura modular que facilita futuras expansiones"
         Lienzo();
         verificarDimensionesLienzo(lienzoAnchoPorDefecto, lienzoAltoPorDefecto, tokenActual.linea, tokenActual.columna);
+        tokenActual = getNextToken();
     }
 
     Figura* listaFiguras = Figuras();
@@ -72,78 +69,51 @@ static void Lienzo() {
     unidadPorDefecto = tokenActual.valor.cadena;
 
     //.
-    Match(TOKEN_DELIMITADOR); //Ignora el valor que retorna. Al igual que printf, esa función tambien retorna un int, pero nunca lo usamos.
+    Match(TOKEN_DELIMITADOR);
 }
 
-    // <figura>*
+// <figura> ::= <rectangulo> "."| <circulo> "."| <elipse> "."| <linea> "."| <texto> "."
 static Figura* Figuras() {
     Figura* primeraFigura = NULL;
     Figura* figuraActual = NULL;
 
-    //Seguro se ve feo, pero no se me ocurrio otra forma, vofijate
-    //Cuando ingresas un lienzo a mano al final termina con ".", nino no es necesario avanzar
-    if (tokenActual.tipo == TOKEN_DELIMITADOR) { //Esto permite que se puede dibujar las figuras sin el lienzo directo.
-        //tokenActual = verSiguienteTokenSinConsumir();
-        tokenActual = getNextToken();
-    }
+    while (tokenActual.tipo != TOKEN_EOF) {
+        Figura* figura = NULL;
 
-    while (tokenActual.tipo == TOKEN_FIGURA_CIRCULO || tokenActual.tipo == TOKEN_FIGURA_ELIPSE || tokenActual.tipo == TOKEN_FIGURA_LINEA || tokenActual.tipo == TOKEN_FIGURA_RECTANGULO || tokenActual.tipo == TOKEN_FIGURA_TEXTO) {
-        /*if (tokenActual.tipo == TOKEN_DELIMITADOR) { //Esto permite que se puede dibujar las figuras sin el lienzo directo.
-            tokenActual = getNextToken();
-        }*/
+        switch(tokenActual.tipo) {
+            case TOKEN_FIGURA_RECTANGULO: 
+                figura = Rectangulo(); 
+            break;
+            case TOKEN_FIGURA_CIRCULO: 
+                figura = Circulo(); 
+            break;
+            case TOKEN_FIGURA_ELIPSE: 
+                figura = Elipse(); 
+            break;
+            case TOKEN_FIGURA_LINEA: 
+                figura = Linea();
+            break;
+            case TOKEN_FIGURA_TEXTO: 
+                figura = Texto(); 
+            break;
+            default:
+                errorSintactico("Se espera un figura valida", tokenActual.linea, tokenActual.columna);
+        }
+        Match(TOKEN_DELIMITADOR);
 
-        Figura* nuevaFigura = FiguraElemento();
-        
         //Se empieza por armar la cabeza de la lista
         if (primeraFigura == NULL) {
-            primeraFigura = nuevaFigura;
-            figuraActual  = nuevaFigura;
+            primeraFigura = figura;
+            figuraActual  = figura;
         //El resto
         } else {
-            figuraActual->siguiente = nuevaFigura;
-            figuraActual = nuevaFigura;
+            figuraActual->siguiente = figura;
+            figuraActual = figura;
         }
         tokenActual = getNextToken();
     }
 
-//Si ingresas R 10 20 30 40 azul . .       el segundo punto te lo toma valido, con esto vuela
-    if (tokenActual.tipo == TOKEN_ERROR || tokenActual.tipo == TOKEN_COLOR || tokenActual.tipo == TOKEN_CONSTANTE || tokenActual.tipo == TOKEN_DELIMITADOR || tokenActual.tipo == TOKEN_UNIDAD) {
-        errorSintactico("Se encontró un elemento no válido", tokenActual.linea, tokenActual.columna);   //definimos funcion
-    }
-
     return primeraFigura;
-}
-
-// <figura> ::= <rectangulo> "."| <circulo> "."| <elipse> "."| <linea> "."| <texto> "."
-static Figura* FiguraElemento() {
-    Figura* figura = NULL;
-
-    switch(tokenActual.tipo) {
-        case TOKEN_FIGURA_RECTANGULO: 
-            figura = Rectangulo(); 
-        break;
-        case TOKEN_FIGURA_CIRCULO: 
-            figura = Circulo(); 
-        break;
-        case TOKEN_FIGURA_ELIPSE: 
-            figura = Elipse(); 
-        break;
-        case TOKEN_FIGURA_LINEA: 
-            figura = Linea();
-        break;
-        case TOKEN_FIGURA_TEXTO: 
-            figura = Texto(); 
-        break;
-        default:
-            errorSintactico("Figura no válida", tokenActual.linea, tokenActual.columna);
-    }
-
-    // DESCOMENTALO O USALO SI QUIERES PROBAR DE QUE NO SE ESTA AVANZANDO AL PROX TOKEN
-    // printf("Aver DELIMITADOR\n");
-    // printf("%d\n", tokenActual.tipo);
-    Match(TOKEN_DELIMITADOR);
-
-    return figura;
 }
 
 //<rectangulo> ::= "R" <coordenada> <coordenada> <ancho> <alto> [opt <color>] 
@@ -340,42 +310,29 @@ static Figura* Texto() {
 
     //<contenido>
     Match(TOKEN_LITERAL_TEXTO);
-    figura->propiedades.texto.contenido = obtenerLiteralTexto(tokenActual);
+    figura->propiedades.texto.contenido = tokenActual.valor.cadena;
 
     return figura;
 }
 
 static const char* obtenerColor(Token token) {
-    if (token.tipo == TOKEN_COLOR) {
-        if (strcmp(token.valor.cadena, "rojo") == 0) {
-            return "red";
-        } else if (strcmp(token.valor.cadena, "verde") == 0) {
-            return "green";
-        } else if (strcmp(token.valor.cadena, "azul") == 0) {
-            return "blue";
-        } else if (strcmp(token.valor.cadena, "amarillo") == 0) {
-            return "yellow";
-        } else if (strcmp(token.valor.cadena, "negro") == 0) {
-            return "black";
-        } else if (strcmp(token.valor.cadena, "blanco") == 0) {
-            return "white";
-        }
+    const char *color;
 
-        errorSintactico("Color no reconocido", tokenActual.linea, tokenActual.columna);
-        return NULL;
+    if (strcmp(token.valor.cadena, "rojo") == 0) {
+        color = "red";
+    } else if (strcmp(token.valor.cadena, "verde") == 0) {
+        color = "green";
+    } else if (strcmp(token.valor.cadena, "azul") == 0) {
+        color = "blue";
+    } else if (strcmp(token.valor.cadena, "amarillo") == 0) {
+        color = "yellow";
+    } else if (strcmp(token.valor.cadena, "negro") == 0) {
+        color = "black";
+    } else if (strcmp(token.valor.cadena, "blanco") == 0) {
+        color = "white";
     }
     
-    errorSintactico("El color seleccionado no existe", tokenActual.linea, tokenActual.columna);
-    return NULL;
-}
-
-static const char* obtenerLiteralTexto(Token token) {
-    if (token.tipo == TOKEN_LITERAL_TEXTO) {
-        return token.valor.cadena;
-    }
-    
-    errorSintactico("La cadena de texto no es correcta", tokenActual.linea, tokenActual.columna);
-    return NULL;
+    return color;
 }
 
 static void Match(TipoToken tokenTipo) {
@@ -385,22 +342,3 @@ static void Match(TipoToken tokenTipo) {
         errorSintactico("No coinciden los tipos de token.", tokenActual.linea, tokenActual.columna);
     }
 }
-
-/*static void Match(TipoToken tokenTipo) {
-    if(tokenActual.tipo != tokenTipo) {
-        errorSintactico("No conciden los tipos de token.", tokenActual.linea, tokenActual.columna);
-    }
-
-    tokenActual = getNextToken();
-}*/
-
-
-/*static void Match(TipoToken tokenTipo) {
-    tokenActual = verSiguienteTokenSinConsumir();
-
-    if(tokenActual.tipo == tokenTipo) {
-        tokenActual = getNextToken();
-    } else {
-        errorSintactico("Atributo faltante", tokenActual.linea, tokenActual.columna);
-    }
-}*/
