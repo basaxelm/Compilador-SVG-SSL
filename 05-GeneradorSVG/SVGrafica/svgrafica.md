@@ -17,7 +17,7 @@ SVGRÁFICA es un lenguaje de programación en español diseñado como una versi�
 ```
 
 ### Ejemplo que demuestre todas las características del lenguaje:
-![SVGrafica](https://imgur.com/MsT99IX.png)
+![SVGrafica](https://imgur.com/VKy6ZUz.png) 
 > [Se puede ver el diseño original en este enlace](https://richardeng.medium.com/syntax-on-a-post-card-cb6d85fabf88)
 
 ## Especificación del nivel Léxico mediante Regex:
