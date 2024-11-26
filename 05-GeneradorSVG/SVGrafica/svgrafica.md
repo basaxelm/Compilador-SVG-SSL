@@ -338,7 +338,7 @@ El formato para crear un texto es ```T x y tamaño color contenido .```.
 Si el número de parámetros es incorrecto o si los valores no son válidos, se mostrará un mensaje de error.
 
 #### Entrada: ```R 10 20 30 azul .```
-#### Salida: "Los atributos ingresados no son válidos o no coinciden con el número esperado"
+#### Salida: "Error sintactico: No coinciden los tipos de token. en linea 1, columna 12"
 
 ### 7. Comando con Espacios Adicionales
 Los espacios adicionales entre los parámetros no afectan el procesamiento del comando.
