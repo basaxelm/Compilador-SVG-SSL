@@ -223,7 +223,7 @@ static Token leerLiteralTexto(void) {
     } else {
         token.tipo = TOKEN_ERROR;
         token.valor.cadena = NULL;
-        errorLexico("Secuencia de caracteres invalida", token.linea, token.columna);
+        errorLexico("Secuencia de caracteres invalida", lineaActual, columnaActual);
     }
 
     token.linea = lineaActual;

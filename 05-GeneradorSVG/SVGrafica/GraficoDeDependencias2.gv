@@ -1,0 +1,55 @@
+digraph G {
+    rankdir=TB;
+    
+    /* Estilo de nodos */
+    node [shape=box, style=filled, fillcolor=lightblue];
+    
+    /* Definir ranks para jerarquía */
+    {rank=source; main_c}
+    {rank=same; Parser_h GeneradorDeCodigo_h ManejadorDeErrores_h}
+    {rank=same; Scanner_h Semantico_h Figura_h ValoresPorDefecto_h}
+    {rank=sink; Parser_c Scanner_c Semantico_c GeneradorDeCodigo_c ManejadorDeErrores_c}
+    
+    /* Nodos */
+    main_c [label="main.c"];
+    Parser_h [label="Parser.h"];
+    Parser_c [label="Parser.c"];
+    Scanner_h [label="Scanner.h"];
+    Scanner_c [label="Scanner.c"];
+    Semantico_h [label="Semantico.h"];
+    Semantico_c [label="Semantico.c"];
+    GeneradorDeCodigo_h [label="GeneradorDeCodigo.h"];
+    GeneradorDeCodigo_c [label="GeneradorDeCodigo.c"];
+    ManejadorDeErrores_h [label="ManejadorDeErrores.h"];
+    ManejadorDeErrores_c [label="ManejadorDeErrores.c"];
+    Figura_h [label="Figura.h"];
+    ValoresPorDefecto_h [label="ValoresPorDefecto.h"];
+    
+    /* Dependencias */
+    main_c -> Parser_h [label="importa"];
+    main_c -> GeneradorDeCodigo_h [label="importa"];
+    main_c -> ManejadorDeErrores_h [label="importa"];
+    main_c -> Figura_h [label="importa"];
+    
+    Parser_h -> Parser_c [label="implementa"];
+    Parser_c -> ValoresPorDefecto_h [label="importa"];
+    Parser_c -> Semantico_h [label="importa"];
+    Parser_c -> ManejadorDeErrores_h [label="importa"];
+    Parser_c -> Scanner_h [label="importa"];
+    
+    Scanner_h -> Scanner_c [label="implementa"];
+    Scanner_c -> ManejadorDeErrores_h [label="importa"];
+    
+    Semantico_h -> Semantico_c [label="implementa"];
+    Semantico_c -> ManejadorDeErrores_h [label="importa"];
+    
+    GeneradorDeCodigo_h -> GeneradorDeCodigo_c [label="implementa"];
+    GeneradorDeCodigo_c -> Figura_h [label="importa"];
+    
+    ManejadorDeErrores_h -> ManejadorDeErrores_c [label="implementa"];
+    ManejadorDeErrores_c -> Figura_h [label="importa"];
+    
+    Parser_h -> Figura_h [label="importa"];
+    GeneradorDeCodigo_h -> Figura_h [label="importa"];
+    ManejadorDeErrores_h -> Figura_h [label="importa"];
+}
